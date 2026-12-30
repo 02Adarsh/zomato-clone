@@ -95,12 +95,42 @@ class _ZomatoAppState extends State<ZomatoApp> {
         theme: AppTheme.light,
         routerConfig: _router.router,
         builder: (context, child) {
-          return MediaQuery.withClampedTextScaling(
+          final clamped = MediaQuery.withClampedTextScaling(
             minScaleFactor: 0.9,
             maxScaleFactor: 1.25,
             child: PushBannerHost(
               child: child ?? const SizedBox.shrink(),
             ),
+          );
+          // On a desktop browser the app is shown in a phone-sized frame so the
+          // layout stays exactly the same as on the phone. On a phone browser
+          // (or the installed APK) it fills the screen.
+          if (!kIsWeb) return clamped;
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth <= 620) return clamped;
+              final height = constraints.maxHeight.clamp(480.0, 940.0);
+              final mq = MediaQuery.of(context);
+              return ColoredBox(
+                color: const Color(0xFF100C1C),
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(26),
+                      child: SizedBox(
+                        width: 412,
+                        height: height,
+                        child: MediaQuery(
+                          data: mq.copyWith(size: Size(412, height)),
+                          child: clamped,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
           );
         },
       ),

@@ -1,0 +1,74 @@
+{% extends "site/base.html" %}
+{% load static %}
+{% block title %}Features — Zomato Clone{% endblock %}
+{% block content %}
+<section class="hero" style="padding:44px 0 52px">
+  <div class="wrap">
+    <span class="pill">Complete feature list</span>
+    <h1 style="font-size:clamp(28px,3.6vw,42px)">Everything the app can do</h1>
+    <p class="lead" style="margin-bottom:0">Customer app · web app · partner app · rider app · admin panel.
+      Every item below is wired to the API and works on the phone and in the browser.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Discovery</p>
+    <h2>Finding food</h2>
+    <div class="grid g3">
+      <div class="card"><div class="ico">🏠</div><h3>Home feed</h3><p>Illustrated hero carousel, “best offers applied” rail, cuisine circles, filter chips, 3-up deals grid, explore-more cards, spotlight carousel and the featured restaurant feed.</p></div>
+      <div class="card"><div class="ico">🔎</div><h3>Search</h3><p>Restaurant + dish search with live suggestions, recent searches, popular searches and instant results.</p></div>
+      <div class="card"><div class="ico">🎙️</div><h3>Voice search</h3><p>Mic button → listening pill with waveform → spoken query opens the results. “End conversation?” confirmation like Zomato.</p></div>
+      <div class="card"><div class="ico">🥬</div><h3>VEG mode</h3><p>One toggle on the header; pure-veg kitchens and veg dishes only.</p></div>
+      <div class="card"><div class="ico">🎛️</div><h3>Filters &amp; sort</h3><p>Rating 4.0+, near &amp; fast, dish price bands (under ₹250 / ₹250–400 / above ₹400), photo-verified, sort by popularity, rating, ETA or price.</p></div>
+      <div class="card"><div class="ico">🍱</div><h3>Collections</h3><p>Budget meals under ₹250, healthy &amp; meal plans, for-you dish rail, dine-out venues.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="soft">
+  <div class="wrap">
+    <p class="kicker">Ordering</p>
+    <h2>Cart to doorstep</h2>
+    <div class="grid g3">
+      <div class="card"><div class="ico">🛒</div><h3>Cart</h3><p>Per-item quantity, variants and add-ons, “complete your meal” upsell, coupon apply, tip, cutlery preference, instructions, savings strip, one-tap clear.</p></div>
+      <div class="card"><div class="ico">💸</div><h3>Offers</h3><p>Coupon validation with min-order rules, free-delivery coupons, per-restaurant deal chips and next-order rewards.</p></div>
+      <div class="card"><div class="ico">🧾</div><h3>Checkout</h3><p>Address picker, delivery instructions, payment method, full bill breakdown (item total, delivery, packaging, taxes, platform fee, discounts, tip).</p></div>
+      <div class="card"><div class="ico">💳</div><h3>Payments</h3><p>Cash on delivery, UPI, saved cards, Zomato Money wallet balance, Gold benefits.</p></div>
+      <div class="card"><div class="ico">🛵</div><h3>Live tracking</h3><p>Order status timeline, rider details with call, delivery OTP, map view of the rider.</p></div>
+      <div class="card"><div class="ico">⭐</div><h3>Ratings</h3><p>Rate the restaurant and the rider after delivery; reviews feed the restaurant rating.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Account</p>
+    <h2>Money, memberships &amp; more</h2>
+    <div class="grid g3">
+      <div class="card"><div class="ico">👑</div><h3>Gold</h3><p>₹1 trial, free delivery above ₹99, member-only offers.</p></div>
+      <div class="card"><div class="ico">👛</div><h3>Wallet</h3><p>Balance, top-ups, transaction history, refunds.</p></div>
+      <div class="card"><div class="ico">🎁</div><h3>Gift cards</h3><p>Buy, claim and redeem gift cards; referral rewards for both sides.</p></div>
+      <div class="card"><div class="ico">📍</div><h3>Addresses</h3><p>Home / work / other labels, map picker, current-location detection with real area names.</p></div>
+      <div class="card"><div class="ico">🔔</div><h3>Notifications</h3><p>Order updates, offers and restaurant messages with unread badge.</p></div>
+      <div class="card"><div class="ico">🌙</div><h3>Preferences</h3><p>VEG mode, host mode, language-ready strings, saved payment methods.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="soft">
+  <div class="wrap">
+    <p class="kicker">Business tools</p>
+    <h2>Partner, rider &amp; admin</h2>
+    <div class="grid g3">
+      <div class="card"><div class="ico">🍽️</div><h3>Partner app</h3><p>Accept / reject orders, live order queue, open-close toggle, menu editing, today’s earnings.</p></div>
+      <div class="card"><div class="ico">🧭</div><h3>Rider app</h3><p>Trip queue, accept delivery, navigate, collect OTP, earnings + incentives, online/offline.</p></div>
+      <div class="card"><div class="ico">🛠️</div><h3>Admin control room</h3><p>Stat cards (restaurants, dishes, live orders, banners, customers, 24h GMV), quick actions, bulk open/close, home-feature toggles, banner thumbnails, coupon activation.</p></div>
+    </div>
+    <div class="hero-cta" style="margin-top:26px">
+      <a class="btn btn-red" href="/app/">Try it in the browser</a>
+      <a class="btn btn-ghost" href="/admin/">Open the admin</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

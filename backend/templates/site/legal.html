@@ -1,0 +1,18 @@
+{% extends "site/base.html" %}
+{% block title %}{{ heading }} — Zomato Clone{% endblock %}
+{% block content %}
+<section class="hero" style="padding:44px 0 46px">
+  <div class="wrap"><span class="pill">Legal</span>
+    <h1 style="font-size:clamp(26px,3.4vw,38px)">{{ heading }}</h1>
+    <p class="lead" style="margin-bottom:0">Demo project policy — plain language.</p>
+  </div>
+</section>
+<section>
+  <div class="wrap" style="max-width:760px">
+    {% for title, body in sections %}
+      <h2 style="font-size:19px;margin:26px 0 8px">{{ title }}</h2>
+      <p style="color:var(--grey);font-size:14.5px;margin:0">{{ body }}</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

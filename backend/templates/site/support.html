@@ -1,0 +1,29 @@
+{% extends "site/base.html" %}
+{% block title %}Help &amp; support — Zomato Clone{% endblock %}
+{% block content %}
+<section class="hero" style="padding:44px 0 48px">
+  <div class="wrap"><span class="pill">Support</span>
+    <h1 style="font-size:clamp(26px,3.4vw,38px)">Help &amp; demo accounts</h1>
+    <p class="lead" style="margin-bottom:0">Everything here is a demo environment — try any account below.</p>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="grid g3">
+      <div class="card"><div class="ico">👤</div><h3>Customer</h3><p><code>9999999999</code> / <code>demo1234</code><br>Cart, orders and ₹901 wallet credit are pre-seeded.</p></div>
+      <div class="card"><div class="ico">🍽️</div><h3>Restaurant partner</h3><p><code>8800000000</code> / <code>demo1234</code><br>Opens the partner dashboard at <code>/app/partner</code>.</p></div>
+      <div class="card"><div class="ico">🧭</div><h3>Delivery rider</h3><p><code>9000000001</code> / <code>demo1234</code><br>Opens the rider app at <code>/app/rider</code>.</p></div>
+      <div class="card"><div class="ico">🛠️</div><h3>Admin</h3><p><code>7000000000</code> / <code>admin1234</code><br>Control room at <code>/admin/</code>.</p></div>
+      <div class="card"><div class="ico">📄</div><h3>API docs</h3><p>Swagger UI at <code>/api/docs/</code> — every endpoint, live.</p></div>
+      <div class="card"><div class="ico">❤️</div><h3>Health check</h3><p><code>/api/v1/health/</code> returns DB + cache status.</p></div>
+    </div>
+    <h2 style="margin-top:36px">Common problems</h2>
+    <details open><summary>The app shows “Could not reach the kitchen server”</summary>
+      <p>The backend is asleep (free Render services sleep after 15 minutes) or unreachable. Wait ~30 seconds, pull to refresh, and the feed loads.</p></details>
+    <details><summary>Voice search types instead of listening</summary>
+      <p>Allow microphone access when the browser/Android asks. Without a recogniser the pill switches to typing so search still works.</p></details>
+    <details><summary>Cart looks empty right after adding</summary>
+      <p>Give it a second — the screen shows a skeleton then the items. If the API is unreachable it shows an error with a Reload button instead of a blank page.</p></details>
+  </div>
+</section>
+{% endblock %}

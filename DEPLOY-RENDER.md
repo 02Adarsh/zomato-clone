@@ -1,10 +1,19 @@
 # Deploy to Render + share the app with users
 
 ## 0. What you get
-* `https://<your-app>.onrender.com/` → the Flutter **web app**
-* `https://<your-app>.onrender.com/admin/` → admin control room (`7000000000` / `admin1234`)
-* `https://<your-app>.onrender.com/api/v1/…` → REST API
-* `https://<your-app>.onrender.com/download` → **APK download page for users**
+| URL | What it is |
+|---|---|
+| `https://<your-app>.onrender.com/` | **Public website** (landing page, live phone preview) |
+| `…/features/` | Full feature list — all four roles |
+| `…/download/` | APK download page (button → `/download/file/`) |
+| `…/support/` | Demo logins + troubleshooting |
+| `…/privacy/`, `…/terms/` | Legal pages |
+| `…/app/` | **The Flutter web app** — the same build as the phone, deep links work (`/app/restaurant/spicy-bites`, `/app/cart`, `/app/partner`, `/app/rider`) |
+| `…/admin/` | Admin control room (`7000000000` / `admin1234`) |
+| `…/api/v1/…` | REST API · docs at `…/api/docs/` |
+
+On a phone the browser opens `/app/` full-screen; on a laptop it is shown inside a
+412-px phone frame. Users can also "Add to home screen" from `/app/` (it is a PWA).
 
 ---
 

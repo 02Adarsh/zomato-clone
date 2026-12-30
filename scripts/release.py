@@ -26,6 +26,7 @@ MANIFEST_DIR = DIST / "manifests"
 SKIP_DIRS = {
     ".dart_tool", "build", ".venv", "__pycache__", "node_modules", ".git",
     ".idea", "dist", ".gradle", ".pytest_cache", ".vscode-test", ".venv-win",
+    "staticfiles", "webapp-tmp",
 }
 SKIP_FILES = {"local.properties", ".DS_Store", "db.sqlite3"}
 

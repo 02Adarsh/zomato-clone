@@ -5,8 +5,8 @@ from django.urls import include, path, re_path
 from django.views.static import serve
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from core import site as website
 from core import webapp
-from core.downloads import download as download_page
 from core.views import health_check, reverse_geocode
 
 api_patterns = [
@@ -40,15 +40,23 @@ else:
         re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
     ]
 
+# ---------------------------------------------------------------- website
 urlpatterns += [
-    path("download/", download_page, name="download"),
-    path("download", download_page),
+    path("", website.home, name="site-home"),
+    path("features/", website.features, name="site-features"),
+    path("download/", website.download, name="site-download"),
+    path("download/file/", website.download_file, name="site-download-file"),
+    path("support/", website.support, name="site-support"),
+    path("privacy/", website.privacy, name="site-privacy"),
+    path("terms/", website.terms, name="site-terms"),
 ]
 
-# The compiled Flutter app (served last so /api, /admin and /media win).
+# The compiled Flutter web app (served last so /api, /admin, /media and the
+# marketing pages win). base-href is /app/ — see core/webapp.py.
 urlpatterns += [
-    path("", webapp.index, name="app"),
-    re_path(r"^(?P<path>[\w./-]+)$", webapp.asset, name="app-asset"),
+    path("app/", webapp.index, name="app"),
+    path("app", webapp.index),
+    re_path(r"^app/(?P<path>[\w./-]+)$", webapp.asset, name="app-asset"),
 ]
 
 admin.site.site_header = "Zomato Clone Administration"

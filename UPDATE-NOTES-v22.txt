@@ -1,0 +1,111 @@
+ZOMATO CLONE — v22  (patch zip, apply on top of v21)
+====================================================
+WHAT'S NEW: a real website + the whole app in the browser.
+The phone build is untouched — nothing regresses on Android.
+
+------------------------------------------------------------------
+1. PUBLIC WEBSITE (Django templates, no extra build step)
+------------------------------------------------------------------
+   /            landing page — hero, live phone mock, stats,
+                3 ways to use it, screenshots rail, 12-feature
+                grid, how-it-works, FAQ, CTA
+   /features/   complete feature list (discovery, ordering,
+                account, partner/rider/admin)
+   /download/   APK install page (3 steps + why install).
+                Button hits /download/file/ which streams
+                backend/downloads/zomato.apk as zomato-clone.apk;
+                shows build instructions if the APK is missing
+   /support/    all demo logins + troubleshooting (voice search,
+                cart skeleton, sleeping server)
+   /privacy/    privacy policy
+   /terms/      terms of use
+   Static assets: backend/static/site/*.png (logo + 6 shots)
+
+   Files: backend/templates/site/{base,home,features,download,
+          support,legal}.html, backend/core/site.py,
+          backend/config/urls.py, backend/config/settings.py
+          (STATICFILES_DIRS = BASE_DIR/"static")
+
+------------------------------------------------------------------
+2. THE APP ON THE WEBSITE — /app/   (100% feature parity)
+------------------------------------------------------------------
+   We did NOT write a stripped "web version". The Flutter web
+   build is the same code as the phone, mounted at /app/:
+
+      flutter build web --release --web-renderer html \
+              --base-href /app/
+      (output copied to backend/webapp/)
+
+   So every mobile feature is in the browser: home feed, search,
+   voice search, VEG mode, filters, restaurant menus, variants,
+   cart, coupons, Gold, wallet, addresses, checkout, live rider
+   tracking, ratings, gift cards, partner app (/app/partner),
+   rider app (/app/rider), profile, settings.
+
+   Deep links work: /app/home, /app/cart, /app/restaurant/
+   spicy-bites, /app/orders … opening one directly renders that
+   screen (server falls back to the Flutter index for any
+   /app/<route> that is not a static asset).
+
+------------------------------------------------------------------
+3. BONUS: desktop phone frame  (mobile/lib/app.dart)
+------------------------------------------------------------------
+   On a browser wider than 620 px the app is drawn inside a
+   412-px rounded phone frame on a dark #100C1C backdrop, so the
+   desktop web app looks like a phone instead of a stretched page.
+   <= 620 px  →  full screen, exactly like the phone.
+   Android (kIsWeb == false) → the frame code is never built,
+   so the APK is byte-for-byte the same behaviour as v21.
+
+------------------------------------------------------------------
+4. ROUTE MAP
+------------------------------------------------------------------
+   /  /features/  /download/  /download/file/  /support/
+   /privacy/  /terms/  /app/…  /admin/  /api/v1/…  /api/docs/
+   /media/…  (served by Django even with DEBUG=0)
+
+------------------------------------------------------------------
+5. HOW TO RUN (same as v21)
+------------------------------------------------------------------
+   Backend:
+     cd C:\Users\adars\Downloads\zomato-clone\backend
+     .\.venv\Scripts\python.exe manage.py migrate
+     .\.venv\Scripts\python.exe manage.py collectstatic --noinput
+     .\.venv\Scripts\python.exe manage.py runserver 0.0.0.0:8000
+
+   Open  http://localhost:8000/        → website
+         http://localhost:8000/app/    → the app in the browser
+         http://localhost:8000/download/ → APK page
+
+   Phone (adb reverse is still the way):
+     adb reverse tcp:8000 tcp:8000
+     cd C:\Users\adars\Downloads\zomato-clone\mobile
+     flutter pub get
+     flutter run --dart-define=API_BASE_URL=http://localhost:8000/api/v1
+
+   Phone browser (same Wi-Fi, no adb):
+     http://<pc-ip>:8000/app/    (runserver already binds 0.0.0.0)
+
+------------------------------------------------------------------
+6. REBUILDING THE WEB BUILD (only if you edit mobile/lib)
+------------------------------------------------------------------
+   cd mobile
+   flutter build web --release --web-renderer html --base-href /app/
+   rmdir /s /q ..\backend\webapp
+   xcopy build\web ..\backend\webapp\ /E /I
+
+------------------------------------------------------------------
+7. NOTES
+------------------------------------------------------------------
+   * collectstatic is now required the first time (hash-manifest
+     storage) — build.sh already runs it on Render.
+   * Nothing was removed. core/downloads.py is superseded by
+     core/site.py download views (old URLs still resolve via the
+     new /download/ route).
+   * Screenshots of this release in docs/screens/c1..c9_*.png
+
+Apply:
+   Expand-Archive -Path C:\Users\adars\Downloads\zomato-v22.zip `
+                  -DestinationPath C:\Users\adars\Downloads -Force
+   then delete the nested folder if present:
+   C:\Users\adars\Downloads\zomato-clone\zomato-clone
