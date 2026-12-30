@@ -1,0 +1,19 @@
+UPDATE v9 — patch on top of v8
+
+Changed/added files (13):
+  backend/webapp/assets/AssetManifest.bin
+  backend/webapp/assets/AssetManifest.bin.json
+  backend/webapp/assets/AssetManifest.json
+  backend/webapp/assets/assets/brand/google_g.png
+  backend/webapp/assets/fonts/MaterialIcons-Regular.otf
+  backend/webapp/flutter_bootstrap.js
+  backend/webapp/flutter_service_worker.js
+  backend/webapp/main.dart.js
+  docs/screens/34_login_new.png
+  mobile/.flutter-plugins-dependencies
+  mobile/assets/brand/google_g.png
+  mobile/lib/features/auth/login_screen.dart
+  mobile/pubspec.yaml
+
+Extract this zip inside your project folder's PARENT so that
+zomato-clone/... is merged into your existing zomato-clone folder.

@@ -1,0 +1,58 @@
+ZOMATO CLONE — v19 (cart fix + animations + admin panel + icon & splash)
+=======================================================================
+
+1. CART BLANK FIX
+   - Pehle cart khulte hi ek naked spinner dikhta tha; agar backend/tunnel slow ya
+     band ho to screen khaali (blank) lagti thi.
+   - Ab: pulse karta hua skeleton (shimmer) dikhta hai, aur request fail hone par
+     saaf message + "Reload cart" button aata hai. 8 second me timeout ho jata hai
+     (pehle 20 second intezaar).
+   - Cart ka pura content (offer card, items, complete your meal, next-order offer,
+     limited-time strip, PAY USING bar) ab har baar load hota hai.
+
+2. ANIMATIONS & TRANSITIONS (jahan-jahan possible tha)
+   - Splash: logo pop-in + wordmark slide-up + progress bar, phir app me smooth
+     transition.
+   - Har screen route change par fade + slide transition.
+   - Home ke sections (category rail, filter chips, deals grid, restaurant list)
+     ek ke baad ek fade-slide karke aate hain (staggered).
+   - Restaurant cards / grid cards: dabane par halka scale-down (press feedback).
+   - Floating cart chip: neeche se slide-up.
+   - Banner carousel: auto-slide + header ka colour smoothly morph (pehle se tha),
+     ab dots bhi animate hote hain.
+   - Skeleton loaders shimmer karte hain (cart + lists).
+   - Buttons/CTA: Material ripple + smooth state change.
+
+3. ADMIN PANEL (backend se hi poora control)
+   - URL: http://localhost:8000/admin/  (phone par bhi chalega — same URL)
+   - Login: 7000000000 / admin1234
+   - Naya "Control room" dashboard:
+       • stat cards: Restaurants / Dishes / Live orders / Banners / Customers /
+         Today's GMV
+       • quick actions: Add restaurant, Add home banner, Add dish, Add coupon,
+         Restaurants list, Orders list
+   - Restaurants: add / edit / delete, open-close toggle, "Show on home" toggle,
+     bulk actions (Mark OPEN, Mark CLOSED, Show on home, Remove from home,
+     Approve & activate), search + filters.
+   - Banners (Offers): banner thumbnail preview, title/subtitle/image/colour/CTA/
+     deep-link, position se order, active toggle, bulk Activate/Deactivate.
+   - Menu: dishes per restaurant (price, veg flag, availability, bestseller),
+     variants & add-ons.
+   - Coupons, orders, delivery partners, users, memberships, support tickets —
+     sab admin se control hote hain.
+   - Admin theme Zomato-red me brand kiya (dark header + red buttons).
+
+4. APP ICON
+   - Naya launcher icon (all densities: mdpi → xxxhdpi) + adaptive foreground —
+     Zomato jaisa red rounded-square with white plate/steam mark.
+   - Note: Zomato ka asli trademark logo copy nahi kiya (wo legally unka hai) —
+     same style/feel ka apna original mark banaya hai.
+
+5. SPLASH SCREEN
+   - Android launch screen ab brand-red with centred logo (pehle white tha), aur
+     app khulte hi animated splash (logo + "zomato" + "India's favourite food app"
+     + progress bar) dikhta hai, 1.5s baad login/home par chala jata hai.
+
+Baaki sab v18 jaisa: sliding banner, Delivery | History bar (system buttons se
+upar), VEG MODE filter, filters sheet, tip card, payment methods, orders, account
+— aur poora app English me.

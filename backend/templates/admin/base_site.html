@@ -1,0 +1,69 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | Zomato Admin{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  :root {
+    --primary: #e23744;
+    --secondary: #b3202c;
+    --accent: #fdd835;
+    --link-fg: #c0202d;
+    --link-hover-color: #8e1620;
+    --header-bg: #1c1c1c;
+    --header-color: #ffffff;
+    --button-bg: #e23744;
+    --button-hover-bg: #b3202c;
+    --default-button-bg: #2b2b2b;
+    --default-button-hover-bg: #111;
+    --breadcrumbs-bg: #ffffff;
+    --breadcrumbs-fg: #4a4a4a;
+    --object-tools-bg: #e23744;
+    --object-tools-hover-bg: #b3202c;
+  }
+  #header { background: var(--header-bg); color: #fff; }
+  #branding h1, #branding h1 a { color: #fff; font-weight: 800; letter-spacing: .2px; }
+  #branding h1 a span.brand-dot { color: #e23744; }
+  .module h2, .module caption, .inline-group h2 { background: #e23744; }
+  div.breadcrumbs { background: #fff; border-bottom: 1px solid #eee; }
+  .button, input[type=submit], input[type=button], .submit-row input, a.button {
+    background: #e23744; border-radius: 6px;
+  }
+  .button:hover, input[type=submit]:hover { background: #b3202c; }
+  .admin-stat-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px; margin: 0 0 18px;
+  }
+  .admin-stat {
+    background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 14px 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .admin-stat .label { font-size: 11px; letter-spacing: .8px; text-transform: uppercase; color: #8a8a8a; }
+  .admin-stat .value { font-size: 24px; font-weight: 800; color: #1c1c1c; margin-top: 4px; }
+  .admin-stat .hint { font-size: 11.5px; color: #a0a0a0; margin-top: 2px; }
+  .admin-hero {
+    background: linear-gradient(120deg, #e23744, #8e1620);
+    color: #fff; border-radius: 14px; padding: 18px 20px; margin-bottom: 16px;
+  }
+  .admin-hero h2 { margin: 0 0 4px; font-size: 20px; font-weight: 800; color: #fff; }
+  .admin-hero p { margin: 0; color: rgba(255,255,255,.85); font-size: 13px; }
+  .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 10px; margin-bottom: 18px; }
+  .quick-grid a {
+    display: block; background: #fff; border: 1px solid #eee; border-radius: 10px;
+    padding: 12px 14px; text-decoration: none; color: #1c1c1c; font-weight: 600; font-size: 13px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .quick-grid a span { display: block; font-weight: 400; color: #8a8a8a; font-size: 11.5px; margin-top: 3px; }
+  .quick-grid a:hover { border-color: #e23744; }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <h1><a href="{% url 'admin:index' %}">zomato<span class="brand-dot">.</span>admin</a></h1>
+</div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

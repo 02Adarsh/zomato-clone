@@ -1,0 +1,35 @@
+ZOMATO CLONE — v18 (aapke feedback ke fixes)
+===========================================
+
+Aapne phone se jo screenshot bheja tha (image 1) usme teen problem thi — teeno fix:
+
+1. BOTTOM BAR system ke back/home/recent buttons ke upar chadh raha tha
+   - Ab bar phone ke system navigation bar se upar baithta hai (bottom safe-area
+     padding add ki). Delivery | History pill poora dikhega, cut nahi hoga,
+     aur system buttons se overlap nahi karega (image 2 jaisa).
+
+2. VEG MODE kaam nahi kar raha tha
+   - Ab toggle ON → sirf veg / veg+non-veg kitchens wale restaurants dikhte hain,
+     non-veg-only restaurants hat jaate hain.
+   - Toggle OFF → sab dikhte hain.
+   - Backend me bhi `GET /api/v1/home/?veg=1` support add kiya.
+   - Demo me farak dikhe iske liye 2 naye non-veg restaurants seed kiye:
+     "Kebab Junction" aur "Crispy Chicken Co." — veg mode ON karte hi ye dono
+     list se gayab ho jayenge, OFF karte hi wapas aa jayenge.
+
+3. HOME bhara-bhara lag raha tha — ab saaf aur halka
+   - Hata diya: "11 RESTAURANTS DELIVERING TO YOU" caps line, bada "Featured"
+     card (grid se duplicate tha), "EXPLORE MORE" tiles, aur extra horizontal
+     rails (Picked for you / Meals under / Dineout / coupons / Top rated /
+     Fastest / Pure veg).
+   - Ab home ka flow: coloured header + search + VEG MODE → sliding banner →
+     Placed/Track strip → category rail (MEALS UNDER ₹250 + All + cuisines) →
+     filter chips → "RECOMMENDED WITH DEALS" 3-column grid (9 cards) →
+     thin Gold strip → "All restaurants near you" clean vertical list →
+     floating cart chip + Delivery | History bar.
+   - Grid cards square photos (crop fix), rating pill photo ke corner me.
+   - "Near & Fast" ab sirf tab dikhta hai jab delivery time 30 min ya kam ho
+     (pehle 32-42 mins wale par bhi green bolt aa raha tha — fix).
+
+Baaki sab v17 jaisa hi hai (sliding banner, filters sheet, tip card, payment
+methods, orders, account) aur poora app English me hai.

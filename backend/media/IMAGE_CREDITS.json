@@ -1,0 +1,542 @@
+{
+  "_generated_by": "manage.py apply_real_photos",
+  "cuisines/beverages.jpg": {
+    "bytes": 15987,
+    "height": 300,
+    "model": "cuisine:Beverages",
+    "source": "https://thegirlinspired.com/oreo-milkshake",
+    "width": 300
+  },
+  "cuisines/biryani.jpg": {
+    "bytes": 23331,
+    "height": 300,
+    "model": "cuisine:Biryani",
+    "source": "https://www.dreamstime.com/photos-images/chicken-dum-biryani.html",
+    "width": 300
+  },
+  "cuisines/burger.jpg": {
+    "bytes": 21872,
+    "height": 300,
+    "model": "cuisine:Burger",
+    "source": "https://www.marriedforthemeals.com/crispy-southern-fried-chicken-burgers-marinated-in-buttermilk-pickle-juice/",
+    "width": 300
+  },
+  "cuisines/chinese.jpg": {
+    "bytes": 23215,
+    "height": 300,
+    "model": "cuisine:Chinese",
+    "source": "https://sinfullyspicy.com/chicken-hakka-noodles/",
+    "width": 300
+  },
+  "cuisines/continental.jpg": {
+    "bytes": 17175,
+    "height": 300,
+    "model": "cuisine:Continental",
+    "source": "https://togetherasfamily.com/white-sauce-penne-pasta",
+    "width": 300
+  },
+  "cuisines/desserts.jpg": {
+    "bytes": 18830,
+    "height": 300,
+    "model": "cuisine:Desserts",
+    "source": "https://www.lifeloveandsugar.com/drunken-chocolate-truffle-cake/",
+    "width": 300
+  },
+  "cuisines/mughlai.jpg": {
+    "bytes": 25787,
+    "height": 300,
+    "model": "cuisine:Mughlai",
+    "source": "https://culinaryginger.com/grilled-tandoori-chicken-kebabs/",
+    "width": 300
+  },
+  "cuisines/north-indian.jpg": {
+    "bytes": 19966,
+    "height": 300,
+    "model": "cuisine:North Indian",
+    "source": "https://feedmephoebe.com/easy-indian-butter-chicken-curry-recipe/",
+    "width": 300
+  },
+  "cuisines/pizza.jpg": {
+    "bytes": 26996,
+    "height": 300,
+    "model": "cuisine:Pizza",
+    "source": "https://kitchenswagger.com/classic-margherita-pizza-recipe/",
+    "width": 300
+  },
+  "cuisines/rolls.jpg": {
+    "bytes": 20469,
+    "height": 300,
+    "model": "cuisine:Rolls",
+    "source": "https://www.brakebush.com/recipes/chicken-frankie-rolls/",
+    "width": 300
+  },
+  "cuisines/south-indian.jpg": {
+    "bytes": 20136,
+    "height": 300,
+    "model": "cuisine:South Indian",
+    "source": "https://stock.adobe.com/search?k=dosa",
+    "width": 300
+  },
+  "cuisines/street-food.jpg": {
+    "bytes": 26203,
+    "height": 300,
+    "model": "cuisine:Street Food",
+    "source": "https://www.pinterest.com/ideas/pani-puri-stall/922223304840/",
+    "width": 300
+  },
+  "menu/alfredo-penne.jpg": {
+    "bytes": 37130,
+    "height": 360,
+    "model": "item:Alfredo Penne",
+    "source": "https://www.spoonfulofflavor.com/alfredo-penne-pasta/",
+    "width": 480
+  },
+  "menu/arrabbiata-pasta.jpg": {
+    "bytes": 38468,
+    "height": 360,
+    "model": "item:Arrabbiata Pasta",
+    "source": "https://dinedelicious.in/arrabiata-pasta-recipe-red-sauce-pasta/",
+    "width": 480
+  },
+  "menu/butter-chicken.jpg": {
+    "bytes": 41223,
+    "height": 360,
+    "model": "item:Butter Chicken",
+    "source": "https://www.theendlessmeal.com/easy-butter-chicken/",
+    "width": 480
+  },
+  "menu/cheesy-garlic-bread.jpg": {
+    "bytes": 40007,
+    "height": 359,
+    "model": "item:Cheesy Garlic Bread",
+    "source": "https://easygoodideas.com/cheesy-garlic-breadsticks/",
+    "width": 480
+  },
+  "menu/cheesy-nuggets.jpg": {
+    "bytes": 31241,
+    "height": 360,
+    "model": "item:Cheesy Nuggets",
+    "source": "https://pexels.com/photo/crispy-chicken-nuggets-with-tomato-sauce-39551220",
+    "width": 480
+  },
+  "menu/chicken-65.jpg": {
+    "bytes": 45549,
+    "height": 359,
+    "model": "item:Chicken 65",
+    "source": "https://www.savoryandsweetfood.com/2020/01/28/chicken-65-dry/",
+    "width": 480
+  },
+  "menu/chicken-dum-biryani.jpg": {
+    "bytes": 52172,
+    "height": 360,
+    "model": "item:Chicken Dum Biryani",
+    "source": "https://sangskitchen.com/chicken-dum-biryani/",
+    "width": 480
+  },
+  "menu/chicken-hakka-noodles.jpg": {
+    "bytes": 42203,
+    "height": 360,
+    "model": "item:Chicken Hakka Noodles",
+    "source": "https://foodiecara.com/chicken-hakka-noodles-spicy-indo-chinese-stir-fried-noodles-recipe/",
+    "width": 480
+  },
+  "menu/chicken-kebab-platter.jpg": {
+    "bytes": 45674,
+    "height": 360,
+    "model": "item:Chicken Kebab Platter",
+    "source": "https://www.mapleandmango.com/grilled-tandoori-chicken-kebabs/",
+    "width": 480
+  },
+  "menu/chicken-momos-steamed.jpg": {
+    "bytes": 41804,
+    "height": 359,
+    "model": "item:Chicken Momos (Steamed)",
+    "source": "https://highkeitasty.com/blog/chicken-momos-with-tomato-chutney/",
+    "width": 480
+  },
+  "menu/chicken-seekh-kebab.jpg": {
+    "bytes": 55948,
+    "height": 360,
+    "model": "item:Chicken Seekh Kebab",
+    "source": "https://spicecravings.com/chicken-seekh-kebab",
+    "width": 480
+  },
+  "menu/chicken-seekh-roll.jpg": {
+    "bytes": 28401,
+    "height": 360,
+    "model": "item:Chicken Seekh Roll",
+    "source": "https://spicecravings.com/chicken-kathi-roll",
+    "width": 480
+  },
+  "menu/chilli-paneer-dry.jpg": {
+    "bytes": 40468,
+    "height": 359,
+    "model": "item:Chilli Paneer Dry",
+    "source": "https://hebbarskitchen.com/restaurant-style-chilli-paneer-recipe/",
+    "width": 480
+  },
+  "menu/chocolate-brownie-shake.jpg": {
+    "bytes": 28444,
+    "height": 359,
+    "model": "item:Chocolate Brownie Shake",
+    "source": "https://cookilicious.com/the-ultimate-brownie-milkshake-recipe/",
+    "width": 480
+  },
+  "menu/chocolate-truffle-cake-500g.jpg": {
+    "bytes": 35520,
+    "height": 360,
+    "model": "item:Chocolate Truffle Cake (500g)",
+    "source": "https://bluebowlrecipes.com/chocolate-truffle-cake-with-milk-chocolate-buttercream/",
+    "width": 480
+  },
+  "menu/classic-chicken-burger.jpg": {
+    "bytes": 38462,
+    "height": 360,
+    "model": "item:Classic Chicken Burger",
+    "source": "https://www.sugarsaltmagic.com/crispy-chicken-burgers/",
+    "width": 480
+  },
+  "menu/cold-coffee.jpg": {
+    "bytes": 27846,
+    "height": 359,
+    "model": "item:Cold Coffee",
+    "source": "https://artofpalate.com/cold-coffee-with-ice-cream/",
+    "width": 480
+  },
+  "menu/dal-makhani.jpg": {
+    "bytes": 52239,
+    "height": 360,
+    "model": "item:Dal Makhani",
+    "source": "https://easyrecipesideas.com/dal-makhani-creamy-black-lentils",
+    "width": 480
+  },
+  "menu/double-down-burger.jpg": {
+    "bytes": 34025,
+    "height": 360,
+    "model": "item:Double Down Burger",
+    "source": "https://www.recipetineats.com/crispy-fried-chicken-burger/",
+    "width": 480
+  },
+  "menu/double-ka-meetha.jpg": {
+    "bytes": 26266,
+    "height": 360,
+    "model": "item:Double Ka Meetha",
+    "source": "https://www.tarladalal.com/double-ka-meetha-hyderabadi-dessert-42202r",
+    "width": 480
+  },
+  "menu/egg-biryani.jpg": {
+    "bytes": 38357,
+    "height": 360,
+    "model": "item:Egg Biryani",
+    "source": "https://www.dreamstime.com/photos-images/chicken-dum-biryani.html",
+    "width": 480
+  },
+  "menu/egg-double-roll.jpg": {
+    "bytes": 27676,
+    "height": 359,
+    "model": "item:Egg Double Roll",
+    "source": "https://www.yummytummyaarthi.com/chicken-kathi-rolls/",
+    "width": 480
+  },
+  "menu/farmhouse-pizza.jpg": {
+    "bytes": 53497,
+    "height": 360,
+    "model": "item:Farmhouse Pizza",
+    "source": "https://dreamstime.com/photos-images/capsicum-onion-pizza.html",
+    "width": 480
+  },
+  "menu/filter-coffee.jpg": {
+    "bytes": 26222,
+    "height": 359,
+    "model": "item:Filter Coffee",
+    "source": "https://stock.adobe.com/search?k=%22indian+coffee%22",
+    "width": 480
+  },
+  "menu/garlic-naan.jpg": {
+    "bytes": 30202,
+    "height": 359,
+    "model": "item:Garlic Naan",
+    "source": "https://thecookingfoodie.com/recipe/garlic-naan-bread-recipe/",
+    "width": 480
+  },
+  "menu/gulab-jamun-4-pcs.jpg": {
+    "bytes": 35025,
+    "height": 360,
+    "model": "item:Gulab Jamun (4 pcs)",
+    "source": "https://stock.adobe.com/search?k=gulab+jamuns",
+    "width": 480
+  },
+  "menu/hot-sour-chicken-soup.jpg": {
+    "bytes": 51821,
+    "height": 359,
+    "model": "item:Hot & Sour Chicken Soup",
+    "source": "https://thestayathomechef.com/chicken-hot-and-sour-soup/",
+    "width": 480
+  },
+  "menu/idli-sambar-3-pcs.jpg": {
+    "bytes": 37435,
+    "height": 360,
+    "model": "item:Idli Sambar (3 pcs)",
+    "source": "https://shwetainthekitchen.com/idli-sambar-recipe-tiffin-sambar/",
+    "width": 480
+  },
+  "menu/jeera-rice.jpg": {
+    "bytes": 48436,
+    "height": 360,
+    "model": "item:Jeera Rice",
+    "source": "https://www.vegrecipesofindia.com/jeera-rice-recipe-cumin-rice/",
+    "width": 480
+  },
+  "menu/laccha-paratha.jpg": {
+    "bytes": 28580,
+    "height": 360,
+    "model": "item:Laccha Paratha",
+    "source": "https://cookingfromheart.com/laccha-paratha-multi-layered-indian-bread/",
+    "width": 480
+  },
+  "menu/margherita-pizza.jpg": {
+    "bytes": 31697,
+    "height": 360,
+    "model": "item:Margherita Pizza",
+    "source": "https://www.foodiesfeed.com/free-food-photo/pizza-margherita-with-fresh-basil/",
+    "width": 480
+  },
+  "menu/masala-chai.jpg": {
+    "bytes": 22933,
+    "height": 360,
+    "model": "item:Masala Chai",
+    "source": "https://pexels.com/photo/authentic-indian-masala-chai-glass-close-up-37186989",
+    "width": 480
+  },
+  "menu/masala-dosa.jpg": {
+    "bytes": 44795,
+    "height": 360,
+    "model": "item:Masala Dosa",
+    "source": "https://www.cookwithmanali.com/crispy-masala-dosa/",
+    "width": 480
+  },
+  "menu/medu-vada-2-pcs.jpg": {
+    "bytes": 33862,
+    "height": 360,
+    "model": "item:Medu Vada (2 pcs)",
+    "source": "https://www.yummytummyaarthi.com/medu-vada/",
+    "width": 480
+  },
+  "menu/mirchi-ka-salan.jpg": {
+    "bytes": 43034,
+    "height": 360,
+    "model": "item:Mirchi Ka Salan",
+    "source": "https://www.indianhealthyrecipes.com/mirchi-ka-salan-recipe-for-biryani/",
+    "width": 480
+  },
+  "menu/mutton-dum-biryani.jpg": {
+    "bytes": 50638,
+    "height": 359,
+    "model": "item:Mutton Dum Biryani",
+    "source": "https://authenticroyal.com/recipes/hyderabadi-chicken-biryani/",
+    "width": 479
+  },
+  "menu/mutton-galouti-kebab.jpg": {
+    "bytes": 36398,
+    "height": 360,
+    "model": "item:Mutton Galouti Kebab",
+    "source": "https://www.tableandtraditions.com/recipes/galouti-kebab",
+    "width": 480
+  },
+  "menu/mutton-rogan-josh.jpg": {
+    "bytes": 33861,
+    "height": 360,
+    "model": "item:Mutton Rogan Josh",
+    "source": "https://www.whiskaffair.com/mutton-rogan-josh-recipe/",
+    "width": 480
+  },
+  "menu/oreo-thick-shake.jpg": {
+    "bytes": 24318,
+    "height": 360,
+    "model": "item:Oreo Thick Shake",
+    "source": "https://eldralys.com/oreo-milkshake",
+    "width": 480
+  },
+  "menu/paneer-butter-masala.jpg": {
+    "bytes": 53298,
+    "height": 360,
+    "model": "item:Paneer Butter Masala",
+    "source": "https://www.cookwithmanali.com/paneer-butter-masala-recipe/",
+    "width": 480
+  },
+  "menu/paneer-cheese-dosa.jpg": {
+    "bytes": 37346,
+    "height": 360,
+    "model": "item:Paneer Cheese Dosa",
+    "source": "https://stock.adobe.com/search?k=masala+dosa",
+    "width": 480
+  },
+  "menu/paneer-chilli-garlic-noodles.jpg": {
+    "bytes": 45467,
+    "height": 360,
+    "model": "item:Paneer Chilli Garlic Noodles",
+    "source": "https://www.indianveggiedelight.com/instant-pot-vegetable-hakka-noodles/",
+    "width": 480
+  },
+  "menu/paneer-makhani-burger.jpg": {
+    "bytes": 45522,
+    "height": 359,
+    "model": "item:Paneer Makhani Burger",
+    "source": "https://theglobalvegetarian.com/recipes/paneer-tikka-masala-burger/",
+    "width": 480
+  },
+  "menu/paneer-tikka-roll.jpg": {
+    "bytes": 24222,
+    "height": 360,
+    "model": "item:Paneer Tikka Roll",
+    "source": "https://foodviva.com/snacks-recipes/paneer-kathi-roll-paneer-tikka-wrap/",
+    "width": 480
+  },
+  "menu/peri-peri-chicken-pizza.jpg": {
+    "bytes": 56925,
+    "height": 360,
+    "model": "item:Peri Peri Chicken Pizza",
+    "source": "https://www.easypeasyfoodie.com/peri-peri-chicken-pizza/",
+    "width": 480
+  },
+  "menu/peri-peri-fries.jpg": {
+    "bytes": 37616,
+    "height": 360,
+    "model": "item:Peri Peri Fries",
+    "source": "https://www.foodbanjo.com/peri-peri-french-fries/",
+    "width": 480
+  },
+  "menu/rasmalai-2-pcs.jpg": {
+    "bytes": 15395,
+    "height": 336,
+    "model": "item:Rasmalai (2 pcs)",
+    "source": "https://www.vegrecipesofindia.com/rasmalai-recipe/",
+    "width": 448
+  },
+  "menu/rava-onion-dosa.jpg": {
+    "bytes": 41941,
+    "height": 360,
+    "model": "item:Rava Onion Dosa",
+    "source": "https://www.istockphoto.com/photos/masala-dosa-chutney-and-sambar",
+    "width": 480
+  },
+  "menu/red-velvet-pastry.jpg": {
+    "bytes": 33324,
+    "height": 360,
+    "model": "item:Red Velvet Pastry",
+    "source": "https://www.sugarsaltmagic.com/red-velvet-bundt-cake-with-cream-cheese-filling/",
+    "width": 480
+  },
+  "menu/tandoori-paneer-tikka.jpg": {
+    "bytes": 50669,
+    "height": 360,
+    "model": "item:Tandoori Paneer Tikka",
+    "source": "https://moonrice.net/tandoori-paneer-tikka-kebabs/",
+    "width": 480
+  },
+  "menu/veg-dum-biryani.jpg": {
+    "bytes": 48060,
+    "height": 360,
+    "model": "item:Veg Dum Biryani",
+    "source": "https://www.cookwithmanali.com/restaurant-style-vegetable-biryani/",
+    "width": 480
+  },
+  "menu/veg-schezwan-fried-rice.jpg": {
+    "bytes": 56996,
+    "height": 360,
+    "model": "item:Veg Schezwan Fried Rice",
+    "source": "https://www.indianhealthyrecipes.com/schezwan-fried-rice-recipe/",
+    "width": 480
+  },
+  "menu/veg-spring-roll.jpg": {
+    "bytes": 19259,
+    "height": 360,
+    "model": "item:Veg Spring Roll",
+    "source": "https://shreyaskitchen.com/fried-spring-rolls/",
+    "width": 480
+  },
+  "menu/walnut-brownie-2-pcs.jpg": {
+    "bytes": 41857,
+    "height": 360,
+    "model": "item:Walnut Brownie (2 pcs)",
+    "source": "https://thetoastykitchen.com/dark_chocolate_walnut_brownies/",
+    "width": 480
+  },
+  "offers/50-off-up-to-150.jpg": {
+    "bytes": 114581,
+    "height": 520,
+    "model": "offer:50% OFF up to \u20b9150",
+    "source": "https://ourzestylife.com/margherita-pizza-recipe",
+    "width": 960
+  },
+  "offers/biryani-nights.jpg": {
+    "bytes": 91229,
+    "height": 518,
+    "model": "offer:Biryani nights",
+    "source": "https://hinzcooking.com/hyderabadi-chicken-dum-biryani-recipe/",
+    "width": 960
+  },
+  "offers/free-delivery-on-299.jpg": {
+    "bytes": 102124,
+    "height": 467,
+    "model": "offer:Free delivery on \u20b9299+",
+    "source": "https://stock.adobe.com/search?k=indian+lunch+buffet",
+    "width": 864
+  },
+  "restaurants/biryani-bhavan.jpg": {
+    "bytes": 120901,
+    "height": 518,
+    "model": "restaurant:Biryani Bhavan",
+    "source": "https://stock.adobe.com/search?k=%22indian+food%22",
+    "width": 839
+  },
+  "restaurants/burger-bay.jpg": {
+    "bytes": 79935,
+    "height": 518,
+    "model": "restaurant:Burger Bay",
+    "source": "https://no.pinterest.com/pin/459719074488337781",
+    "width": 840
+  },
+  "restaurants/dragon-wok.jpg": {
+    "bytes": 85724,
+    "height": 520,
+    "model": "restaurant:Dragon Wok",
+    "source": "https://www.tastingtable.com/1835017/restaurant-lighting-psychology-dim-lights/",
+    "width": 840
+  },
+  "restaurants/lucknowi-rolls.jpg": {
+    "bytes": 70741,
+    "height": 519,
+    "model": "restaurant:Lucknowi Rolls",
+    "source": "https://pinterest.com/ideas/warm-lighting-restaurant/959164988725",
+    "width": 840
+  },
+  "restaurants/napoli-pizzeria.jpg": {
+    "bytes": 83308,
+    "height": 520,
+    "model": "restaurant:Napoli Pizzeria",
+    "source": "https://dreamstime.com/modern-pizza-restaurant-interior-wood-fired-brick-oven-hearth-glows-warm-cozy-wooden-tables-dark-chairs-ready-guests-image407679456",
+    "width": 840
+  },
+  "restaurants/spicy-bites.jpg": {
+    "bytes": 87338,
+    "height": 494,
+    "model": "restaurant:Spicy Bites",
+    "source": "https://pexels.com/photo/lamps-over-tables-and-chairs-in-restaurant-19447626",
+    "width": 800
+  },
+  "restaurants/sweet-cravings.jpg": {
+    "bytes": 76280,
+    "height": 494,
+    "model": "restaurant:Sweet Cravings",
+    "source": "https://ishopindian.com/Fresh-Indian-Sweets-in-Gift-Box-1-lb-1",
+    "width": 800
+  },
+  "restaurants/udupi-express.jpg": {
+    "bytes": 91228,
+    "height": 519,
+    "model": "restaurant:Udupi Express",
+    "source": "https://stock.adobe.com/images/traditional-south-indian-thali-meal-on-banana-leaf/931739766",
+    "width": 840
+  }
+}

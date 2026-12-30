@@ -1,0 +1,52 @@
+UPDATE v6 — patch on top of v1
+
+Changed/added files (46):
+  backend/accounts/migrations/0004_emailotp.py
+  backend/accounts/models.py
+  backend/accounts/serializers.py
+  backend/accounts/services.py
+  backend/accounts/urls_auth.py
+  backend/accounts/views.py
+  backend/config/settings.py
+  backend/db.sqlite3
+  backend/webapp/assets/NOTICES
+  backend/webapp/assets/fonts/MaterialIcons-Regular.otf
+  backend/webapp/flutter_bootstrap.js
+  backend/webapp/flutter_service_worker.js
+  backend/webapp/main.dart.js
+  docs/MOBILE.md
+  docs/screens/02_login.png
+  docs/screens/03_password_sheet.png
+  docs/screens/04_home.png
+  docs/screens/11_tracking.png
+  docs/screens/12_orders.png
+  docs/screens/14_profile.png
+  docs/screens/15_gold.png
+  docs/screens/16_budget.png
+  docs/screens/21_support.png
+  docs/screens/22_dineout_booking.png
+  docs/screens/23_support_chat.png
+  docs/screens/25_gold_active.png
+  docs/screens/30_email_login.png
+  docs/screens/31_email_code.png
+  docs/screens/32_email_loggedin.png
+  docs/screens/33_login_social.png
+  mobile/.flutter-plugins
+  mobile/.flutter-plugins-dependencies
+  mobile/android/app/build.gradle
+  mobile/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+  mobile/android/settings.gradle
+  mobile/ios/Runner/GeneratedPluginRegistrant.m
+  mobile/lib/core/config.dart
+  mobile/lib/core/router.dart
+  mobile/lib/data/repositories/auth_repository.dart
+  mobile/lib/features/auth/email_login_screen.dart
+  mobile/lib/features/auth/login_screen.dart
+  mobile/lib/state/auth_provider.dart
+  mobile/pubspec.lock
+  mobile/pubspec.yaml
+  scripts/fix_android_build.py
+  scripts/release.py
+
+Extract this zip inside your project folder's PARENT so that
+zomato-clone/... is merged into your existing zomato-clone folder.

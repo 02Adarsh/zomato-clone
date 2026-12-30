@@ -1,0 +1,62 @@
+ZOMATO CLONE — v15 (fix + English + Zomato-style home)
+======================================================
+
+1) CART "kuch nahi dikh raha" — FIXED & HARDENED
+   • Pehle load khatam hone tak spinner (ab "empty cart" flash nahi hota)
+   • API fail ho to error message + "Reload cart" button
+   • Coupon input ka toota hua khaali box theek — proper bordered field +
+     Apply button (Enter dabane pe bhi apply)
+   • Item rows, bill, tip, coupon, checkout bar — sab verified (screenshot 52)
+
+2) LOCATION AUTO-SELECT + SHEET OVERFLOW FIXED
+   • Naya: real GPS (geolocator) -> nearest city haversine se auto-select.
+     Pehli baar app khulne pe automatic city set ho jaati hai (permission
+     dijiye). User ne khud city chuni ho to overwrite nahi hoti.
+   • 16 cities (Patna, Delhi, Gurugram, Noida, Mumbai, Pune, Aurangabad,
+     Bengaluru, Hyderabad, Chennai, Kolkata, Lucknow, Kanpur, Ahmedabad,
+     Jaipur, Chandigarh)
+   • City sheet poora naya: search box, "Use current location" (spinner +
+     error text), scrollable list, selected city pe tick
+   • "BOTTOM OVERFLOWED BY 157 PIXELS" wali yellow/black patti GAYAB —
+     sheet ab screen ke 82% tak scrollable hai (screenshot 51)
+   • Partner app ka store open/close toggle bhi theek (POST -> PATCH)
+
+3) PARTNER: CALL = DIRECT DIALER
+   • Order card ka "Call" button ab phone ka dialer kholta hai
+     (tel: URL, LaunchMode.externalApplication)
+   • Available riders sheet me rider pe long-press = usko call
+   • Number na ho to clean message
+
+4) SAB TEXT ENGLISH (deep sweep)
+   • 40+ Hinglish strings translate — tracking stages, live map captions,
+     rider screen, rating labels, partner dashboard (Aaj ki kamai ->
+     Today's earnings, Is hafte -> This week, 30 din -> 30 days), auth
+     errors, backend notification titles/bodies, OTP error message
+   • Rating labels: Not at all / Okay / Good / Very good / Perfect!
+   • Backend order pushes: "Order accepted ✅", "Your food is being
+     prepared 👨‍🍳", "Picked up 🛵", "Arriving at your door 🚀", "Delivered 🍽️"
+   • Verification script se confirm: 0 Hinglish strings bache (dish names
+     jaise "Mirchi Ka Salan" chhode — wo khane ke naam hain)
+
+5) HOME DASHBOARD = Zomato jaisa (aapki 2nd photo)
+   • Banner CAROUSEL: swipe + auto-rotate (4s) + Zomato-style dots
+     (active dot lamba hota hai). PageController ek hi baar banta hai, isliye
+     swipe ke baad jump nahi hota
+   • Header: GOLD pill (👑 GOLD) + wallet icon + avatar + notification badge
+   • Search bar: mic icon ke saath, right me VEG MODE switch (kaam karta hai —
+     veg-only feed load karta hai)
+   • Category rail me pehla tile: "MEALS UNDER ₹250 · Explore ›" (red gradient)
+   • "What's on your mind?" + "Explore categories" rails, Gold strip, carts
+
+VERIFIED (browser, 412x915 phone viewport, real backend)
+   • banner swipe se change hota hai: True
+   • city sheet: overflow stripe nahi: True
+   • cart: items + bill + To pay dikhte hain: True
+   • 17 routes crawl: koi overflow nahi, koi page error nahi
+   • dart analyze lib: 0 errors • flutter build web: OK • manage.py check: OK
+
+NEW SCREENSHOTS: docs/screens/50_home_v15.png, 51_city_sheet_v15.png,
+                 52_cart_v15.png (+ 44-49 v14 ke)
+
+NOTE: Drive folder (Tomato) ke 12 Zomato screenshots bhi check kiye — usi
+      style ke hisaab se home/city/filters/cart banaye hain.

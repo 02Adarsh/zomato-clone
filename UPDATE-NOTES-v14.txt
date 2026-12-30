@@ -1,0 +1,61 @@
+ZOMATO CLONE — v14 (a + b + c, sab ek saath)
+=============================================
+
+(a) PROFILE · GOLD · WALLET  (Zomato-level corners)
+  • Profile: naya 5-icon quick-action row (Orders / Gold / Wallet / Offers / Favourites),
+    Gold membership strip (gradient, "Join Gold ₹99" ya "Gold member"),
+    Loyalty points card with progress bar + "X points more for ₹Y off coupon"
+  • Gold: "Aapne ₹X bachaye" savings card, How Gold works (3 steps),
+    Gold FAQs (3 expandable), pehle se maujood plans + benefits
+  • Wallet: Refunds & credits explainer (instant refund / back to source / help),
+    Recent activity — real transaction list (order debits + refund credits) with
+    colour-coded amounts aur date. Backend: GET /api/v1/wallet/ me `transactions` array.
+
+(b) NOTIFICATIONS + PUSH
+  • Backend: Order.set_status() ab HAR stage pe customer ko notify karta hai —
+    accepted / preparing / ready / picked_up / out_for_delivery / delivered / cancelled
+    (Hinglish title+body, data.order_id deep link ke liye)
+  • App: PushBannerHost — MaterialApp ke upar Zomato jaisa slide-in push banner,
+    5s auto-hide, tap -> live tracking. 15s polling (Firebase ke bina bhi chalta hai)
+  • Notification centre: type filter chips (All/Orders/Delivery/Offers/Payments/Other),
+    Today/Earlier grouping, unread highlight + dot, "Track order ›", swipe-to-clear,
+    mark all read, unread badge count
+  • Real FCM (system tray) ka poora raasta docs/PUSH.md me — firebase_messaging +
+    FCM_SERVER_KEY, backend already ready (POST /auth/me/fcm-token/ + send_push)
+
+(c) PARTNER ANALYTICS DASHBOARD
+  • Backend: GET /api/v1/orders/partner_summary/ — today/week/month revenue + orders,
+    AOV, delivered/cancelled, pending queue, hourly revenue buckets, top 6 items,
+    rating + delivery rating + avg ETA
+  • App: Partner screen me naya "📊 Insights" switch (Live orders | Insights):
+    KPI cards (Aaj ki kamai / Is hafte / 30 din / Fulfilment rate), animated
+    hour-by-hour bar chart (10am-11pm), top selling items with progress bars,
+    ratings & delivery card, live queue card
+
+FILES
+  backend: orders/models.py, orders/views.py, accounts/views.py,
+           notifications/ (unchanged but now used on every stage),
+           webapp/ (naya build embedded)
+  mobile : lib/state/notification_provider.dart, lib/core/widgets/push_banner_host.dart,
+           lib/app.dart, lib/features/notifications/notifications_screen.dart,
+           lib/features/partner/partner_screen.dart,
+           lib/features/profile/profile_screen.dart, lib/features/profile/misc_screens.dart,
+           lib/features/gold/gold_screen.dart, lib/data/models/social.dart,
+           lib/data/repositories/notification_repository.dart
+  docs   : docs/PUSH.md (naya), docs/screens/44..49 (naye screenshots)
+  tests  : tests/v14_check.py, tests/v14_banner_check.py
+
+VERIFIED (live API + browser)
+  • /orders/partner_summary/ -> 200 (Aaj ₹2.2k, 5 orders, top item Butter Chicken,
+    ratings 4.6/4.8, avg ETA 35.5 min)
+  • order stage change -> Notification row created + app banner dikha
+    ("Khana ban raha hai 👨‍🍳 ... #ZC..." )
+  • /wallet/ -> transactions list; notifications filters + wallet + gold cards render
+  • dart analyze lib: 0 errors; flutter build web: OK
+
+TEST KARNE KA TAREEKA
+  1. backend chalao, phir mobile app (commands chat me).
+  2. Customer 9999999999 se login -> Account tab: quick actions + Gold strip + loyalty.
+  3. Partner 8800000000 se doosre phone/browser pe login -> order Accept/Preparing karo.
+  4. Customer phone pe 15 second ke andar upar se push banner aayega -> tap = tracking.
+  5. Partner app -> Insights tab: aaj ki kamai, hourly chart, top items.

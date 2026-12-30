@@ -1,0 +1,26 @@
+UPDATE v13 — patch on top of v12
+
+Changed/added files (20):
+  backend/db.sqlite3
+  backend/orders/views.py
+  backend/reviews/serializers.py
+  backend/webapp/assets/fonts/MaterialIcons-Regular.otf
+  backend/webapp/flutter_bootstrap.js
+  backend/webapp/flutter_service_worker.js
+  backend/webapp/main.dart.js
+  docs/screens/38_tabs_order_online.png
+  docs/screens/39_tab_dineout.png
+  docs/screens/40_tab_photos.png
+  docs/screens/41_tab_menu.png
+  docs/screens/42_search_suggestions.png
+  docs/screens/43_rate_order.png
+  mobile/.flutter-plugins-dependencies
+  mobile/lib/core/router.dart
+  mobile/lib/features/orders/rate_order_screen.dart
+  mobile/lib/features/orders/tracking_screen.dart
+  mobile/lib/features/restaurant/restaurant_screen.dart
+  mobile/lib/features/rider/rider_screen.dart
+  mobile/lib/features/search/explore_screen.dart
+
+Extract this zip inside your project folder's PARENT so that
+zomato-clone/... is merged into your existing zomato-clone folder.

@@ -1,0 +1,30 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="admin-hero">
+  <h2>Control room</h2>
+  <p>Restaurants, menus, banners, coupons and live orders — everything is controlled from here.</p>
+</div>
+
+<div class="admin-stat-grid">
+  {% for stat in zomato_stats %}
+    <div class="admin-stat">
+      <div class="label">{{ stat.label }}</div>
+      <div class="value">{{ stat.value }}</div>
+      <div class="hint">{{ stat.hint }}</div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="quick-grid">
+  <a href="{% url 'admin:restaurants_restaurant_add' %}">➕ Add restaurant<span>Naya restaurant + menu</span></a>
+  <a href="{% url 'admin:promotions_offer_add' %}">🖼️ Add home banner<span>Sliding banner slide</span></a>
+  <a href="{% url 'admin:restaurants_menuitem_add' %}">🍽️ Add dish<span>Menu item + price</span></a>
+  <a href="{% url 'admin:promotions_coupon_add' %}">🎟️ Add coupon<span>Discount code</span></a>
+  <a href="{% url 'admin:restaurants_restaurant_changelist' %}">🏪 Restaurants<span>Edit / hide / delete</span></a>
+  <a href="{% url 'admin:orders_order_changelist' %}">📦 Orders<span>Live + history</span></a>
+</div>
+
+{{ block.super }}
+{% endblock %}

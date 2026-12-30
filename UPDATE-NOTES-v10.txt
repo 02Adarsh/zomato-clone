@@ -1,0 +1,23 @@
+UPDATE v10 — patch on top of v9
+
+Changed/added files (17):
+  backend/db.sqlite3
+  backend/delivery/management/__init__.py
+  backend/delivery/management/commands/__init__.py
+  backend/delivery/management/commands/simulate_rider.py
+  backend/orders/views.py
+  backend/webapp/assets/fonts/MaterialIcons-Regular.otf
+  backend/webapp/flutter_bootstrap.js
+  backend/webapp/flutter_service_worker.js
+  backend/webapp/main.dart.js
+  docs/MOBILE.md
+  docs/screens/35_live_tracking.png
+  mobile/.flutter-plugins-dependencies
+  mobile/lib/core/router.dart
+  mobile/lib/data/models/order.dart
+  mobile/lib/features/orders/live_tracking_map.dart
+  mobile/lib/features/orders/tracking_screen.dart
+  mobile/lib/features/rider/rider_screen.dart
+
+Extract this zip inside your project folder's PARENT so that
+zomato-clone/... is merged into your existing zomato-clone folder.

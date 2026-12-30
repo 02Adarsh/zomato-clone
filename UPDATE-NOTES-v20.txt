@@ -1,0 +1,74 @@
+ZOMATO CLONE — v20 (2.mp4 home page, same-to-same + working mic search)
+=======================================================================
+
+Reference: the "2.mp4" screen recording in your Drive folder. Har section,
+text size, icon slot aur position usi video se match kiya gaya hai.
+
+1. HOME TOP (header)
+   - Dark navy background (video jaisa), left me 📍 Home + chevron, neeche
+     delivery address (1 line, ellipsis).
+   - Right side: GOLD ₹1 pill, orders/box circle, "AS" avatar — same order,
+     same size, same spacing as the video.
+   - Search pill: red magnifier + rotating hint text
+     (Search "chaat" → "biryani" → "pizza" → "paneer" → "burger" → "momos").
+   - Mic circle button next to the search field (video jaisa) + VEG MODE
+     label with toggle at the far right.
+
+2. HERO BANNER ("2026 lookback")
+   - Full-bleed dark purple hero with gold starburst, big pink "2026" +
+     italic "lookback", food stickers (ice cream, pizza, burger, taco),
+     cream "Let's go →" button, 6 dots — autoplay 9s first, phir har 5s.
+   - Baaki banners (5) uske baad slide karte hain, dots synchronised.
+
+3. CATEGORY RAIL + CHIPS
+   - Pehla tile: "BEST OFFERS APPLIED" card with blue "Explore ›" footer.
+   - "All" circle with red ring + red underline, phir cuisine photo circles
+     (Biryani, Burger, Chinese, Pizza…).
+   - Filter chips: ⚙ Filters ▾, ⚡ Near & Fast, Under ₹250, Schedule — video
+     ke exact same labels aur order.
+
+4. RECOMMENDED WITH DEALS (3-up grid)
+   - Har card: landscape photo (1.39:1), dark deal chip top-left
+     ("₹105 OFF above ₹349" etc.), green ★ rating pill overlapping the image
+     bottom-left, name (1 line), then green "⚡ NEAR & FAST" + "🕐 28-38 mins".
+   - Ab har restaurant par real deal chip aata hai (backend per-restaurant
+     coupon seed kiye — koi fake text nahi).
+
+5. EXPLORE MORE + IN THE SPOTLIGHT + FEATURED FEED
+   - EXPLORE MORE: white icon cards — Offers, Top 10, Food on train,
+     Collections, Gift cards (sab tap par working).
+   - IN THE SPOTLIGHT: wide promo carousel with dark badge on the photo,
+     title + green rating + time/distance neeche.
+   - "N RESTAURANTS DELIVERING TO YOU" + "Featured" + bade cards:
+     dish chip top-left ("Chicken Dum Biryani • ₹259"), bookmark top-right,
+     page dots, name + green rating pill, "🕐 28-38 mins | 1.0 km", blue %
+     icon ke saath offer line, aur pure-veg restaurants par
+     "Pure Veg restaurant" line. Video ke exact same layout.
+
+6. MIC → VOICE SEARCH (working)
+   - Mic tap → purple listening pill (waveform + mic + X) status bar ke
+     neeche, video jaisa. Bolo — jo bola wo text search me chala jata hai aur
+     search results screen khul jati hai (speech_to_text, en_IN).
+   - X dabaane par "End conversation? / You can switch it back on from the
+     home page / Yes, end conversation / No, go back" dialog — video jaisa.
+   - Jahan recogniser na ho (desktop web) wahan pill me type karke search kar
+     sakte ho — dead end nahi.
+   - Android permission RECORD_AUDIO + speech recognition queries add kiye.
+
+7. KOI "COMING SOON" NAHI
+   - Dish price filter (Under ₹250 / ₹250–₹400 / Above ₹400): asli backend
+     filter (price_band) se chalta hai.
+   - "Photos" trust marker: sirf photo-verified kitchens (backend `photos=1`).
+   - Blinkit address import → addresses screen.
+   - Profile: Hidden restaurants, Restaurant updates, Feeding India impact
+     (real delivered-order count), donation receipts sheet, credit card,
+     Host Mode toggle — sab functional.
+
+8. FIXES
+   - Banner deep links (/restaurants) ab explore screen kholte hain (pehle
+     "Not found" aata tha).
+   - Kebab Junction aur Crispy Chicken ke gradient placeholder images ki
+     jagah asli food photos aa gayi.
+
+Baaki sab waisa hi: cart (skeleton + retry), orders + live tracking, gold,
+wallet, gift cards, dineout, partner app, rider app, admin control room.

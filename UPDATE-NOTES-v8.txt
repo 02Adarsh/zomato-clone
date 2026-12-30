@@ -1,0 +1,8 @@
+UPDATE v8 — patch on top of v7
+
+Changed/added files (2):
+  mobile/lib/core/theme/app_theme.dart
+  scripts/fix_android_build.py
+
+Extract this zip inside your project folder's PARENT so that
+zomato-clone/... is merged into your existing zomato-clone folder.

@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: zomato
+      POSTGRES_USER: zomato
+      POSTGRES_PASSWORD: zomato
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zomato"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      SECRET_KEY: change-me-in-production
+      DEBUG: "False"
+      ALLOWED_HOSTS: "*"
+      DB_ENGINE: postgres
+      DB_NAME: zomato
+      DB_USER: zomato
+      DB_PASSWORD: zomato
+      DB_HOST: db
+      DB_PORT: "5432"
+      OTP_DEBUG_RETURN: "False"
+      PAYMENT_GATEWAY: mock
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py seed_demo --reset &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+    volumes:
+      - media:/app/media
+
+volumes:
+  pgdata:
+  media:

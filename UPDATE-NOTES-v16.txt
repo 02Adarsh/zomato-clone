@@ -1,0 +1,75 @@
+ZOMATO CLONE — v16 (Zomato "same to same" design pass)
+=====================================================
+
+Kya naya hai (sab screens Zomato app ke screenshots jaisa):
+1. ACCOUNT / Profile
+   - Grey canvas + white cards, avatar + name + "Edit profile ›"
+   - Black "👑 Join Zomato Gold" band
+   - Zomato Money (balance) + Zomato Rewards (NEW badge) cards
+   - Lookback 2026, Eternal SBI Credit Card
+   - "Your preferences" (red tick): Veg Mode, Host Mode, Show personalised ratings (switch),
+     Appearance, Payment methods
+   - "Food delivery": Your orders, Addresses, Money & refunds, Offers & coupons...
+   - Back arrow + notification bell only, tab bar bottom.
+
+2. CART
+   - Restaurant header + share, "25-30 mins to Home · address" strip
+   - "Special offer from <restaurant>" peach card + % badge + APPLY/APPLIED + FREE
+   - Item rows with - qty + stepper
+   - "Complete your meal with" rail (real dish photos + red + buttons)
+   - Cooking / delivery instructions box
+   - Bottom: "Zomato Money Balance: ₹x • Add money" → "PAY USING ▲ / Pay on delivery" + red
+     "₹total TOTAL | Place Order ▸".
+
+3. CHECKOUT
+   - "Save ₹80 with coupons" + APPLY + View all coupons
+   - Delivery in 25-30 mins (Schedule) / Delivery at Home / Add instructions / phone
+   - Total Bill card (Incl. taxes, charges & donation)
+   - Gold strip "Save ₹12 with free delivery"
+   - Opt out of cutlery / Contactless delivery / Use Zomato Money switches
+   - CANCELLATION POLICY text + same PAY USING bottom bar.
+
+4. PAYMENT METHODS (naya screen, /payment-methods)
+   - "Bill total: ₹x" header
+   - RECOMMENDED (BHIM / PhonePe / Flipkart UPI + yellow failure note)
+   - CARDS, WALLETS (Zomato Money greyed), PAY LATER, NETBANKING, PAY ON DELIVERY
+   - Har row mein icon box + red "+" .
+
+5. ORDERS
+   - Delivery | History pill (top) + purple district pill
+   - History card: thumb, name/address, red "View menu ›", ⋮ menu (Share / Order details /
+     Delete), item line, "Order placed on ...", status, red "Reorder" ya grey
+     "Currently not delivering"
+   - LIVE order card pe red "Track order"
+   - Cart ho to floating "N items / View Cart" chip.
+   - Delete = soft delete (backend `is_hidden`), order history se hat jata hai.
+
+6. HOME
+   - Dark "Placed/Track" strip, banner with CODE pill, "What's on your mind?" circles,
+     Gold ₹99 strip, green cart bar, header (GOLD pill, wallet, avatar, bell count, VEG MODE).
+
+7. LOCATION SHEET
+   - Zomato "Select a location": current location, Add Address, Import from Blinkit,
+     rain note, SAVED ADDRESSES (Selected chip + 4 circle actions), RECENT, CITIES.
+
+8. EXPLORE / FILTERS
+   - "Filters" pill search ke saath
+   - Zomato-style "Filters and sorting" sheet: left icon rail (Sort By / Time / Rating /
+     Dish Price / Trust Markers), red active tab, grey section cards, Close + Show results.
+
+9. RESTAURANT PAGE
+   - Search pill + HOST MODE + ⋮ menu, name + ⓘ, green ★4.5 badge + "6K+ orders",
+     "1.5 km · locality", green "25-30 mins · Schedule for later ⌄", trust chips,
+     offers row, sticky Filters / Veg / Non-veg / Bestsellers rail.
+
+Fixes
+- Cart/checkout bottom bar ka text vertical ho raha tha — fix (theme ka Size.fromHeight issue).
+- Complete-your-meal suggestions ab khud load hote hain.
+- Desktop/web deep-link pe checkout total ₹0 dikh raha tha — ab cart restore hota hai.
+- Orders card ke Reorder/Track buttons invisible the — ab visible (Zomato style red CTA).
+- Pluxee logo overflow fix, profile mini-card text truncation fix, duplicate Recommended header hata diya.
+
+Tech
+- Naya route: /payment-methods?total=₹326
+- Backend: orders me is_hidden + DELETE /api/v1/orders/<id>/ (soft hide; live order pe 400)
+- Sab English, koi regression nahi; dart analyze clean.

@@ -1,0 +1,46 @@
+ZOMATO CLONE — v21 (overflow fixes, cart X, current location + Render deploy)
+===========================================================================
+
+1. "OVERFLOWED BY 22 PIXELS" WALA TEXT HATA DIYA
+   - Voice listening pill ab screen ke andar rehta hai (max width = screen-24),
+     text ellipsis ke saath flexible, koi yellow/black stripe nahi.
+   - Text field ka white box gaya — pill ka apna dark purple look, white
+     text, aur galat width par bhi overflow nahi.
+   - Header ka GOLD / wallet / avatar row fixed-size (48×32 pill + 34×34
+     circles) — kisi bhi phone width par top-right me saaf line me.
+
+2. HEADER ICONS (GOLD · wallet · avatar)
+   - Teeno top-right me ek hi row me, same size, same gap.
+   - GOLD ₹1 pill, orders/box circle, AS avatar — video jaisa.
+
+3. CURRENT LOCATION → ADDRESS BHI BADALTA HAI
+   - Naya backend endpoint: /api/v1/geo/reverse/?lat=..&lng=..
+     (nearest known locality return karta hai, e.g. "Frazer Road, Patna").
+   - "Current location" choose karne par header me ab wahi area dikhta hai;
+     saved address (Flat 402…) nahi. Purani city choose karne par address
+     wapas saved address par aa jata hai.
+
+4. CART (blank + cross)
+   - Cart screen kabhi blank nahi: 7 second hard timeout, "Loading your cart…"
+     label ke saath skeleton, phir ya items ya error + "Reload cart".
+   - Unexpected network/parse error bhi pakda jata hai (silent white screen
+     nahi bachti).
+   - Home ke floating cart chip ka ✕ ab cart saaf karta hai:
+     "Remove items from cart? — Yes, remove / No, keep it" dialog,
+     phir cart + chip dono gayab, snackbar "Cart cleared".
+
+5. RENDER DEPLOY (backend live)
+   - render.yaml (web service + free Postgres), backend/build.sh,
+     backend/Procfile, DATABASE_URL parsing, RENDER_EXTERNAL_HOSTNAME se
+     ALLOWED_HOSTS/CSRF/CORS auto, WhiteNoise static, media serving in
+     production.
+   - /download/ page: users ko APK dene ke liye. APK
+     backend/downloads/zomato.apk me rakho → https://<app>.onrender.com/download
+     se one-tap install.
+   - Poora step-by-step: DEPLOY-RENDER.md
+
+6. MIC
+   - speech_to_text init ab serialized (double-initialize race fix) +
+     permission ke baad retry — pehli tap par hi kaam karta hai.
+   - Agar device/desktop par recogniser na ho to pill me type karke search
+     (dead end nahi), mic button se dobara try bhi kar sakte ho.

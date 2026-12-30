@@ -1,0 +1,110 @@
+ZOMATO CLONE — v17 (video1.mp4 ke hisaab se "same to same")
+=========================================================
+
+Video reference: Drive folder ka Video1.mp4 (Zomato app ka 3:23 min screen recording).
+Har screen usi tarah rebuild ki gayi hai. Poora app English me hai — Hindi/Hinglish
+ek bhi word nahi (kuch bhi aisa nahi milega).
+
+1. HOME (video 0:00 - 0:35, 1:10, 2:14)
+   - Top header banner ke colour me hi bleed karta hai (banner badalne par header ka
+     gradient bhi smoothly badalta hai) — dark navy / magenta / purple.
+   - Location row: 📍 Home ⌄ + neeche poora address
+   - GOLD ₹1 pill, wallet circle, avatar (A)
+   - White search pill ("Search \"chicken\"") + mic circle + VEG MODE toggle
+   - FULL-BLEED AUTO-SLIDING BANNER: 5 slides, 4.5 sec auto-rotate, swipe bhi chalta
+     hai, neeche white dots (active dot highlight), har slide ka apna colour + headline
+     + CTA pill ("Explore ▸" / "Order now ▸"). Banner colour se hi pure header ka
+     gradient banta hai — bilkul video jaisa.
+   - Dark "Placed · Track" strip (live order ho to) with white Track button
+   - Category rail: red "• MEALS UNDER • ₹250 / Explore ›" card + round "All" chip
+     (red underline jab active) + Biryani/Paneer/Pizza... circles, selected par
+     neeche red underline
+   - Filter chips: "⚙ Filters ⌄" (pink outline + count), "⚡ Near & Fast",
+     "Under ₹250", "Schedule", selected chips par ✕
+   - "11 RESTAURANTS DELIVERING TO YOU" (letter-spaced caps) + "Featured" big card
+     (offer pill, bookmark, green ★ rating, name, cuisine · km)
+   - "RECOMMENDED WITH DEALS" 3-column grid: offer strip on top of photo, green
+     rating pill bottom-left, name, green ⚡ Near & Fast / clock time
+   - "EXPLORE MORE" tiles: Offers / Top 10 / Food on train / Collections
+   - Floating cart chip: restaurant thumb + name + "View Menu ›" + red
+     "View Cart · N items" + ✕ close
+   - Floating bottom bar: purple sparkle bubble (explore) + white pill with
+     "🏠 Delivery | 📅 History" (active segment black with red icon) + purple
+     "district ↗" pill — exactly like the video.
+
+2. FILTERS SHEET (video 0:40)
+   - Floating ✕ circle above the sheet, "Filters and sorting" + "Clear all"
+   - Left icon rail: Sort By (active = white + red bar) / Time / Rating / Dish Price /
+     Trust Markers
+   - Grey section cards with white option cards: Poles: Schedule, Near & Fast,
+     Rated 3.5+, Rated 4.0+, Under ₹250 / ₹250–₹400 / Above ₹400, Pure Veg, Photos
+   - Footer: "Close" + "Show results" (grey disabled jab tak kuch change na ho)
+
+3. LOCATION SHEET (video 2:27)
+   - "⌄ Select a location" + "Search for area, street name..."
+   - Use current location / Add Address / Import addresses from Blinkit
+   - SAVED ADDRESSES (DELIVERS TO chip, distance "36 m", 4 circle actions)
+   - RECENT LOCATIONS with clock icons + distances (145 m, 444 km)
+   - bottom "powered by Google"
+
+4. SEARCH (video 2:23)
+   - "Restaurant name or a dish..." + mic
+   - YOUR RECENT SEARCHES + Clear + chips
+   - WHAT'S ON YOUR MIND? 3-column dish grid
+   - uske neeche restaurants list + filters
+
+5. RESTAURANT LIST / EXPLORE (video 2:09)
+   - Sort ⌄ / Near & Fast / Pure Veg chips, green rating pill right side,
+     "Best offer applied" note, "View full menu ›" pill, 3-col deal cards
+
+6. CART (video 2:41)
+   - Blue strip: "🥳 You saved ₹X on this order"
+   - "Special offer from <restaurant>" card (ADDED × / ₹75 FREE)
+   - Item rows with - qty + stepper, "Add more items"
+   - "Complete your meal with" rail, "Add a note for the restaurant"
+   - New "Special offer for your next order" card (🎟️ ₹75 OFF above ₹350)
+   - Green urgency strip "Extra ₹20 OFF applied! · VALID FOR 5 mins"
+   - Zomato Money row + PAY USING ▲ / Pay on delivery + red ₹total TOTAL / Place Order ▸
+
+7. CHECKOUT (video 2:37)
+   - Coupon card ("Save ₹150 with coupons" + APPLY + View all coupons)
+   - Delivery in 25–30 mins (green) + "Want this later? Schedule it"
+   - Delivery at Home / Add instructions / phone / Total Bill card
+   - Gold strip "Save ₹10 with free delivery · Add Gold at ₹1 for 3 months"
+   - NEW TIP CARD: blue gradient "Tip your delivery partner" + ₹15 / ₹20 / ₹30 / Other
+   - switches, CANCELLATION POLICY, same bottom PAY USING bar
+
+8. PAYMENT METHODS (video 2:45 - 3:17)
+   - "Bill total: ₹x" header
+   - RECOMMENDED (BHIM / PhonePe / Flipkart UPI + yellow failure note)
+   - CARDS (credit/debit, Pluxee), WALLETS (Amazon Pay, Zomato Money greyed, Mobikwik +
+     pink "Currently disabled due to a technical problem."), PAY LATER, NETBANKING,
+     PAY ON DELIVERY ("Use cash or ask for QR")
+   - har row me logo box + red "+" / chevron
+
+9. ACCOUNT / PROFILE (video 1:35)
+   - Avatar + name + Edit profile, black Join Zomato Gold band
+   - Zomato Money / Zomato Rewards cards
+   - Online ordering help / Hidden Restaurants / Hear from restaurants
+   - Feeding India: Your impact + grey "1 meal served! You have already won a smile."
+     + Get donation receipt
+   - Gift cards & credits: Buy Gift Card / Claim Gift Card / Zomato Credits
+   - Lookback & more, Your preferences (Veg Mode, Host Mode, ...), Food delivery
+
+10. ORDERS (video 1:00 ka Delivery | History)
+   - Floating bar ka History tab past orders dikhata hai (Delivery = live orders)
+   - Card: thumb, name, red View menu ›, ⋮ (Share / Order details / Delete),
+     item line, "Order placed on ...", status, red Reorder / grey "Currently not delivering"
+   - Live order par red "Track order"
+
+Fixes bhi
+- Purana neeche wala Home/Explore/Orders/Account nav hata diya — ab sirf Zomato ka
+  floating Delivery | History + district bar hai.
+- "All" category chip circle me placeholder letter aa raha tha — fix (grey grid icon).
+- Filters sheet poore app me ek hi shared widget (home + search dono se khulta hai).
+- Cart/checkout ke totals ab deep-link par bhi sahi.
+
+Tech
+- naye shared widgets: core/widgets/zomato_nav.dart (nav bar + cart chip),
+  core/widgets/zomato_filters.dart (filters sheet)
+- sab English, dart analyze clean.
