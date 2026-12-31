@@ -126,9 +126,9 @@ cd mobile
 flutter run --dart-define=API_BASE_URL=http://192.168.x.x:8000/api/v1
 ```
 
-`android/app/src/main/AndroidManifest.xml` already has the `INTERNET` permission and
-`usesCleartextTraffic="true"`, which Android 9+ needs for plain `http://` during
-development (turn it off when you serve over HTTPS).
+The debug/profile manifests allow cleartext for local `http://` development. The
+main/release manifest sets `usesCleartextTraffic="false"`; use HTTPS for release
+builds. For local LAN testing, use a debug build or a deliberate local-only override.
 
 ### Emulator
 
@@ -146,6 +146,7 @@ cd mobile && flutter run        # 10.0.2.2:8000 is picked automatically
 ```bash
 cd mobile
 flutter build apk --release \
+  --dart-define=EMAIL_ONLY_AUTH=true \
   --dart-define=API_BASE_URL=http://192.168.x.x:8000/api/v1
 # → build/app/outputs/flutter-apk/app-release.apk
 ```
@@ -156,7 +157,7 @@ build time (rebuild when your IP changes). For a build that works anywhere, depl
 backend and use its public URL:
 
 ```bash
-flutter build apk --release --dart-define=API_BASE_URL=https://api.yourdomain.com/api/v1
+flutter build apk --release --dart-define=EMAIL_ONLY_AUTH=true --dart-define=API_BASE_URL=https://api.yourdomain.com/api/v1
 ```
 
 If the APK complains about a missing SDK/JDK: `flutter doctor` tells you exactly what to
@@ -175,20 +176,14 @@ flutter run --dart-define=API_BASE_URL=http://192.168.x.x:8000/api/v1
 ```
 
 `ios/Runner/Info.plist` already allows local-network HTTP while developing
-(`NSAppTransportSecurity`) — remove that block for production.
+(`NSAppTransportSecurity`) — production uses HTTPS; only the local-networking development exception remains.
 
 ---
 
-## Demo logins (any of the three ways)
+## Login
 
-| Role | Phone | Password |
-|---|---|---|
-| Customer | `9999999999` | `demo1234` |
-| Partner | `8800000000` | `demo1234` |
-| Rider | `9000000001` | `demo1234` |
-| Admin | `7000000000` | `admin1234` |
-
-OTP login also works in dev — the code comes back as `debug_otp` in the API response.
+Production uses real email OTP login. In local development the console prints
+the code; production never returns `debug_otp` and never seeds demo accounts.
 
 ---
 
@@ -199,50 +194,40 @@ OTP login also works in dev — the code comes back as `debug_otp` in the API re
 | Blank/white page, no data | Phone can't reach the API | Open `http://<ip>:8000/api/v1/health/` in the phone browser |
 | Works on computer, not phone | Using `localhost` in the build | Use the LAN IP (`--dart-define`) or `adb reverse` |
 | Images missing, text fine | Media URLs point at the wrong host | API returns absolute URLs from the request host — make sure you load the app from the LAN/IP URL |
-| Android app crashes on login (cleartext) | `usesCleartextTraffic` off | Already `true` here; re-check after edits |
-| Gold/dine-out/gift cards empty | Growth seed not run | `python3 manage.py seed_growth` |
+| Android app crashes on login (cleartext) | `usesCleartextTraffic` off | Release manifest is false; use HTTPS. For local HTTP use a debug build or local-only override |
+| Gold/dine-out/gift cards empty | Content is not configured | Add real content in Django admin; do not seed production |
 
 
-## Gmail / email OTP login (v2)
+## Email OTP login (production + local development)
 
-Two new ways to sign in, both wired to the real backend:
+Production uses **email OTP only** through Brevo SMTP. Phone OTP, phone password,
+Google sign-in and demo login screens are disabled in a release build with
+`EMAIL_ONLY_AUTH=true`; the backend also returns 404 for those legacy endpoints.
 
-### 1. Email OTP (works out of the box, no keys needed)
-* Endpoint: `POST /api/v1/auth/email-otp/request/` `{"email": "..."}` → mails a 6-digit code
-  (5 min TTL, max 5 wrong tries, one-time use).
-* `POST /api/v1/auth/email-otp/verify/` `{"email","code","phone"?,"name"?}` → returns
-  `user` + `tokens`, or `{"needs_phone": true}` for a first-time email (the app then asks
-  for a mobile number, exactly like Zomato).
-* In development `EMAIL_BACKEND` is the **console** backend: the code is printed in the
-  `runserver` window **and** returned as `debug_otp` (app auto-fills it).
-* Real Gmail delivery — set these env vars before `runserver` (Windows PowerShell):
+For Brevo, open **Settings → SMTP & API → SMTP**, copy the SMTP login and create/copy
+the **SMTP key** (not an API key), and verify the sender. Set these environment
+variables before starting Django:
 
 ```powershell
-$env:EMAIL_HOST="smtp.gmail.com"
+$env:EMAIL_HOST="smtp-relay.brevo.com"
 $env:EMAIL_PORT="587"
 $env:EMAIL_USE_TLS="1"
-$env:EMAIL_HOST_USER="youraddress@gmail.com"
-$env:EMAIL_HOST_PASSWORD="abcd efgh ijkl mnop"   # Google account → App passwords (16 chars)
-$env:OTP_DEBUG_RETURN="0"                        # stop echoing the code in the API
+$env:EMAIL_HOST_USER="your-brevo-smtp-login"
+$env:EMAIL_HOST_PASSWORD="your-brevo-smtp-key"
+$env:DEFAULT_FROM_EMAIL="Your App <hello@yourdomain.com>"
+$env:EMAIL_ONLY_AUTH="1"
+$env:OTP_DEBUG_RETURN="0"
 .\venv\Scripts\python.exe manage.py runserver 0.0.0.0:8000
 ```
-(2-Step Verification on the Google account is required before App Passwords appear.)
 
-### 2. Google sign-in button
-Needs OAuth client ids, otherwise the button shows "Google sign-in not configured yet":
+Do not commit or share the SMTP key. If outbound port 587 is blocked, Brevo supports
+port 2525; use the encryption setting recommended by Brevo for that port. A failed
+delivery returns HTTP 503 and does not leave a usable OTP behind.
 
-1. [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → project →
-   **Create credentials → OAuth client ID**.
-2. **Web application** client → copy the id → run with
-   `--dart-define=GOOGLE_CLIENT_ID=<id>.apps.googleusercontent.com` (needed for Flutter web).
-3. **Android** client → package name `com.example.zomato_clone` + your debug SHA-1
-   (`keytool -list -v -keystore %USERPROFILE%\.android\debug.keystore -alias androiddebugkey -storepass android`)
-   → copy that id → `--dart-define=GOOGLE_SERVER_CLIENT_ID=<id>.apps.googleusercontent.com`.
-4. Backend: set `GOOGLE_CLIENT_ID` env var to the **same web client id** so it verifies the
-   token audience. Leave it empty in dev to accept any valid Google token.
-
-Button and email flow live in `lib/features/auth/login_screen.dart` (Google) and
-`lib/features/auth/email_login_screen.dart` (email → code → phone).
+For local development only, Django's console email backend prints the code in the
+server terminal. The app can auto-fill it in DEBUG mode; release builds never receive
+`debug_otp`. The email → code flow is in
+`lib/features/auth/email_login_screen.dart`.
 
 
 ### Android build fails: "Android Gradle Plugin version 8.9.1 is lower than Flutter's minimum"
@@ -290,7 +275,7 @@ Gradle **8.14**, AGP **8.13.2**, Kotlin **2.2.20**, Java **17**, compileSdk = `f
 
 ## Live GPS rider tracking (v10)
 
-1. **Rider phone** (`/rider` screen, login `9000000001 / demo1234`): toggle
+1. **Rider phone** (`/rider` screen, using a real rider account): toggle
    **Share live location** → geolocator reads GPS (8 m distance filter) and POSTs
    `{"latitude","longitude"}` to `POST /api/v1/delivery/partners/location/`
    (max once every 5 s). The backend stores an `OrderTrackPoint` per ping.

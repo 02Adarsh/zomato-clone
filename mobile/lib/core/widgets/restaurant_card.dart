@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../data/models/catalog.dart';
 import '../theme/app_colors.dart';
-import 'motion.dart';
 import '../utils/formatters.dart';
 import 'app_image.dart';
 import 'common.dart';

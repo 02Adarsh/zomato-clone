@@ -26,7 +26,7 @@ def env_list(key, default=""):
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
-SECRET_KEY = env("SECRET_KEY", "dev-only-insecure-key-change-me")
+SECRET_KEY = env("SECRET_KEY", "dev-only-insecure-key-change-me-32bytes")
 DEBUG = env_bool("DEBUG", True)
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "*")
 
@@ -237,23 +237,48 @@ GIFT_CARD_MIN = 100
 HEALTHY_CALORIE_LIMIT = 550
 MAX_DELIVERY_RADIUS_KM = float(env("MAX_DELIVERY_RADIUS_KM", "12"))
 
-# OTP / SMS gateway. In DEBUG the code is returned in the API response.
+# Authentication mode. Production is always email-only, even if an old
+# environment file accidentally sets EMAIL_ONLY_AUTH=0. Local DEBUG may keep
+# the older phone/Google flows available for development.
+EMAIL_ONLY_AUTH = (not DEBUG) or env_bool("EMAIL_ONLY_AUTH", False)
+
+# OTP / SMS gateway. A debug code is never exposed by a production (DEBUG=0)
+# server, even if an old environment variable accidentally says otherwise.
 OTP_LENGTH = 6
 OTP_TTL_SECONDS = 300
-OTP_DEBUG_RETURN = env_bool("OTP_DEBUG_RETURN", DEBUG)
+OTP_DEBUG_RETURN = env_bool("OTP_DEBUG_RETURN", DEBUG) and DEBUG
 SMS_BACKEND = env("SMS_BACKEND", "console")
 
-# ---- Email OTP (Gmail/email login) -------------------------------------
+# ---- App version / in-app updates -------------------------------------
+# The Flutter app reads its installed version with package_info_plus. These
+# values describe the release that the backend should offer to older builds.
+# Set APP_UPDATE_URL to an HTTPS APK URL when a newer release is ready.
+APP_VERSION = env("APP_VERSION", "1.0.0")
+APP_BUILD_NUMBER = int(env("APP_BUILD_NUMBER", "1"))
+APP_UPDATE_URL = env("APP_UPDATE_URL", "")
+APP_UPDATE_NOTES = env("APP_UPDATE_NOTES", "")
+APP_UPDATE_MANDATORY = env_bool("APP_UPDATE_MANDATORY", False)
+
+# ---- Email OTP (Brevo SMTP / any SMTP provider) ------------------------
 # In DEBUG the code is printed in the runserver window (console backend).
-# For real delivery set these env vars and OTP_DEBUG_RETURN=0:
-#   EMAIL_HOST=smtp.gmail.com EMAIL_PORT=587 EMAIL_USE_TLS=1
-#   EMAIL_HOST_USER=you@gmail.com EMAIL_HOST_PASSWORD=<16-char app password>
+# For Brevo set these Render environment variables:
+#   EMAIL_HOST=smtp-relay.brevo.com
+#   EMAIL_PORT=587
+#   EMAIL_USE_TLS=1
+#   EMAIL_HOST_USER=<Brevo SMTP login>
+#   EMAIL_HOST_PASSWORD=<Brevo SMTP key>
+#   DEFAULT_FROM_EMAIL=<verified sender email>
 EMAIL_HOST = env("EMAIL_HOST", "")
 EMAIL_PORT = int(env("EMAIL_PORT", "587"))
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Zomato Clone <no-reply@zomatoclone.local>")
+EMAIL_CONFIGURED = bool(EMAIL_HOST and EMAIL_HOST_USER and EMAIL_HOST_PASSWORD)
+DEFAULT_FROM_EMAIL = (
+    env("DEFAULT_FROM_EMAIL")
+    or EMAIL_HOST_USER
+    or "Zomato Clone <no-reply@zomatoclone.local>"
+)
 if EMAIL_HOST:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 elif DEBUG:

@@ -9,7 +9,8 @@ from decimal import Decimal
 from pathlib import Path
 
 from django.conf import settings
-from django.core.management.base import BaseCommand
+from django.core.management import call_command
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
@@ -296,21 +297,17 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        if not settings.DEBUG or settings.EMAIL_ONLY_AUTH:
+            raise CommandError(
+                "Demo seeding is disabled in production/email-only mode. "
+                "Use the Django admin to add real content."
+            )
         if options["reset"]:
-            self.stdout.write("Clearing existing data…")
-            OrderStatusLog.objects.all().delete()
-            OrderItem.objects.all().delete()
-            Order.objects.all().delete()
-            Review.objects.all().delete()
-            Favorite.objects.all().delete()
-            MenuItem.objects.all().delete()
-            MenuCategory.objects.all().delete()
-            Restaurant.objects.all().delete()
-            Cuisine.objects.all().delete()
-            Coupon.objects.all().delete()
-            Offer.objects.all().delete()
-            User.objects.filter(is_superuser=False).delete()
-            DeliveryPartner.objects.all().delete()
+            # Never use a blanket flush/reset here: it would delete real users,
+            # orders and restaurants.  The cleanup command only targets the
+            # exact records written by this development seeder.
+            self.stdout.write("Removing only records created by the development seeder…")
+            call_command("remove_seed_demo", apply=True, verbosity=options.get("verbosity", 1))
 
         media = Path(settings.MEDIA_ROOT)
         make_images = not options["no_images"]
@@ -329,7 +326,7 @@ class Command(BaseCommand):
             defaults={"name": "Aarav Sharma", "email": "aarav@example.com",
                       "role": "customer", "is_phone_verified": True},
         )
-        customer.set_password("demo1234")
+        customer.set_unusable_password()
         customer.wallet_balance = Decimal("250.00")
         customer.save()
 
@@ -340,7 +337,7 @@ class Command(BaseCommand):
                 phone=f"970000000{i}",
                 defaults={"name": name, "role": "customer", "is_phone_verified": True},
             )
-            reviewer.set_password("demo1234")
+            reviewer.set_unusable_password()
             reviewer.save()
             reviewer_pool.append(reviewer)
 
@@ -350,7 +347,7 @@ class Command(BaseCommand):
                 phone=f"900000000{i}",
                 defaults={"name": name, "role": "delivery", "is_phone_verified": True},
             )
-            user.set_password("demo1234")
+            user.set_unusable_password()
             user.save()
             partner, _ = DeliveryPartner.objects.get_or_create(
                 user=user,
@@ -372,7 +369,7 @@ class Command(BaseCommand):
                 defaults={"name": f"{spec['name']} Owner", "role": "restaurant",
                           "is_phone_verified": True},
             )
-            owner.set_password("demo1234")
+            owner.set_unusable_password()
             owner.save()
 
             restaurant, _ = Restaurant.objects.get_or_create(
@@ -643,17 +640,23 @@ class Command(BaseCommand):
 
         Favorite.objects.get_or_create(user=customer, restaurant=created_restaurants[1])
 
-        # admin
+        # Development-only admin record. It has no shared/password login;
+        # create the real production administrator with `createsuperuser`.
         if not User.objects.filter(phone="7000000000").exists():
-            admin = User.objects.create_superuser(
-                phone="7000000000", name="Platform Admin", password="admin1234",
-                email="admin@zomatoclone.dev",
+            admin = User.objects.create_user(
+                phone="7000000000", name="Platform Admin",
+                email="admin@zomatoclone.dev", password=None,
             )
-            self.stdout.write(self.style.SUCCESS("Admin created: 7000000000 / admin1234"))
+            admin.role = "admin"
+            admin.is_staff = True
+            admin.is_superuser = True
+            admin.is_phone_verified = True
+            admin.save(update_fields=["role", "is_staff", "is_superuser", "is_phone_verified"])
+            self.stdout.write(self.style.SUCCESS("Development admin created without a shared password"))
 
         self.stdout.write(self.style.SUCCESS(
             f"Seed complete → {Restaurant.objects.count()} restaurants, "
             f"{MenuItem.objects.count()} menu items, {Coupon.objects.count()} coupons, "
             f"{Order.objects.count()} orders, {DeliveryPartner.objects.count()} riders."
         ))
-        self.stdout.write("Demo customer: 9999999999 / demo1234   |   OTP login: any code shown in API response")
+        self.stdout.write("Development data only; no shared passwords. Use email OTP for new accounts.")

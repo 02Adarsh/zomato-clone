@@ -5,13 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/common.dart';
 import '../../state/auth_provider.dart';
 
-/// Gmail / email OTP login — same flow as Zomato: email → 6-digit code →
-/// (first time only) mobile number, and you are in.
+/// Email OTP login: email → 6-digit code → signed in.
+/// Legacy local development may additionally ask for a phone number; release
+/// email-only builds never require one.
 class EmailLoginScreen extends StatefulWidget {
   const EmailLoginScreen({super.key});
 
@@ -20,14 +22,18 @@ class EmailLoginScreen extends StatefulWidget {
 }
 
 class _EmailLoginScreenState extends State<EmailLoginScreen> {
+  final bool _emailOnly = AppConfig.emailOnlyAuth;
   final _emailFormKey = GlobalKey<FormState>();
   final _codeFormKey = GlobalKey<FormState>();
+  final _passwordFormKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _codeController = TextEditingController();
+  final _passwordController = TextEditingController();
   final _phoneController = TextEditingController();
   final _codeFocus = FocusNode();
 
   int _step = 0; // 0 = email, 1 = code, 2 = phone
+  bool _passwordMode = false;
   bool _busy = false;
   Timer? _timer;
   int _secondsLeft = 30;
@@ -45,6 +51,7 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
     _timer?.cancel();
     _emailController.dispose();
     _codeController.dispose();
+    _passwordController.dispose();
     _phoneController.dispose();
     _codeFocus.dispose();
     super.dispose();
@@ -78,7 +85,8 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
       }
     });
     if (!ok) {
-      AppSnack.show(context, auth.error ?? 'Could not send the code', error: true);
+      AppSnack.show(context, auth.error ?? 'Could not send the code',
+          error: true);
       return;
     }
     _startTimer();
@@ -97,7 +105,9 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
     final result = await auth.verifyEmailOtp(
       email: _sentTo ?? _emailController.text.trim(),
       code: _codeController.text.trim(),
-      phone: _step == 2 ? _phoneController.text.trim() : null,
+      phone: !_emailOnly && _step == 2 ? _phoneController.text.trim() : null,
+      password:
+          !auth.pendingEmailExistingUser ? _passwordController.text : null,
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -107,11 +117,36 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
         context.go(auth.user?.role == 'restaurant' ? '/partner' : '/home');
         break;
       case 'needs_phone':
-        setState(() => _step = 2);
-        AppSnack.show(context, 'Please add a mobile number — your account is created with it');
+        if (_emailOnly) {
+          AppSnack.show(context, auth.error ?? 'Could not create the account',
+              error: true);
+        } else {
+          setState(() => _step = 2);
+          AppSnack.show(context,
+              'Please add a mobile number — your account is created with it');
+        }
         break;
       default:
-        AppSnack.show(context, auth.error ?? 'Wrong or expired code', error: true);
+        AppSnack.show(context, auth.error ?? 'Wrong or expired code',
+            error: true);
+    }
+  }
+
+  Future<void> _passwordLogin() async {
+    if (!_passwordFormKey.currentState!.validate()) return;
+    final auth = context.read<AuthProvider>();
+    setState(() => _busy = true);
+    final ok = await auth.loginWithEmailPassword(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) {
+      context.go(auth.user?.role == 'restaurant' ? '/partner' : '/home');
+    } else {
+      AppSnack.show(context, auth.error ?? 'Invalid email or password',
+          error: true);
     }
   }
 
@@ -123,10 +158,14 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-        ),
+        automaticallyImplyLeading: !_emailOnly,
+        leading: _emailOnly
+            ? const SizedBox.shrink()
+            : IconButton(
+                onPressed: () => context.pop(),
+                icon:
+                    const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+              ),
         title: const Text('Login with email'),
       ),
       body: SafeArea(
@@ -135,20 +174,49 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Continue with Gmail',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () {
+                    setState(() {
+                      _passwordMode = !_passwordMode;
+                      _step = 0;
+                      _timer?.cancel();
+                    });
+                    auth.clearError();
+                  },
+                  child: Text(
+                      _passwordMode ? 'Use email OTP' : 'Use password login'),
+                ),
+              ),
+              Text(
+                _passwordMode ? 'Welcome back' : 'Continue with email',
+                style:
+                    const TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
+              ),
               const SizedBox(height: 6),
               Text(
-                _step == 0
-                    ? 'We will email you a 6-digit verification code.'
-                    : _step == 1
-                        ? 'Enter the 6-digit code we sent to $_sentTo'
-                        : 'Add your mobile number to finish creating the account.',
+                _passwordMode
+                    ? 'Log in with your email and password, or reset your password.'
+                    : _step == 0
+                        ? 'We will email you a 6-digit verification code.'
+                        : _step == 1 || _emailOnly
+                            ? 'Enter the 6-digit code we sent to $_sentTo'
+                            : 'Add your mobile number to finish creating the account.',
                 style: const TextStyle(
-                    fontSize: 13.5, color: AppColors.textSecondary, height: 1.4),
+                    fontSize: 13.5,
+                    color: AppColors.textSecondary,
+                    height: 1.4),
               ),
               const SizedBox(height: 24),
-              if (_step == 0) _emailStep(auth) else if (_step == 1) _codeStep(auth) else _phoneStep(auth),
+              if (_passwordMode)
+                _passwordStep(auth)
+              else if (_step == 0)
+                _emailStep(auth)
+              else if (_step == 1 || _emailOnly)
+                _codeStep(auth)
+              else
+                _phoneStep(auth),
             ],
           ),
         ),
@@ -169,7 +237,8 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
             validator: (v) {
               final value = (v ?? '').trim();
               if (value.isEmpty) return 'Enter your email';
-              if (!RegExp(r'^[\w.\-+]+@[\w.\-]+\.[A-Za-z]{2,}$').hasMatch(value)) {
+              if (!RegExp(r'^[\w.\-+]+@[\w.\-]+\.[A-Za-z]{2,}$')
+                  .hasMatch(value)) {
                 return 'That email does not look right';
               }
               return null;
@@ -181,7 +250,10 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          AppButton(label: 'Send code', loading: _busy || auth.loading, onPressed: _sendCode),
+          AppButton(
+              label: 'Send code',
+              loading: _busy || auth.loading,
+              onPressed: _sendCode),
         ],
       ),
     );
@@ -204,10 +276,34 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
             style: const TextStyle(
                 fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: 12),
             textAlign: TextAlign.center,
-            decoration: const InputDecoration(hintText: '••••••', counterText: ''),
+            decoration:
+                const InputDecoration(hintText: '••••••', counterText: ''),
           ),
+          if (!auth.pendingEmailExistingUser) ...[
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _passwordController,
+              obscureText: true,
+              autofillHints: const [AutofillHints.newPassword],
+              validator: (value) {
+                final password = value ?? '';
+                if (password.isNotEmpty && password.length < 6) {
+                  return 'Password must be at least 6 characters';
+                }
+                return null;
+              },
+              decoration: const InputDecoration(
+                labelText: 'Create a password (optional)',
+                helperText: 'Use it next time instead of the email OTP.',
+                prefixIcon: Icon(Icons.lock_outline, size: 19),
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
-          AppButton(label: 'Verify & login', loading: _busy || auth.loading, onPressed: _verifyCode),
+          AppButton(
+              label: 'Verify & login',
+              loading: _busy || auth.loading,
+              onPressed: _verifyCode),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -219,13 +315,70 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
               TextButton(
                 onPressed: _secondsLeft == 0 ? _sendCode : null,
                 child: Text(
-                  _secondsLeft == 0 ? 'Resend code' : 'Resend in ${_secondsLeft}s',
+                  _secondsLeft == 0
+                      ? 'Resend code'
+                      : 'Resend in ${_secondsLeft}s',
                   style: TextStyle(
-                      color:
-                          _secondsLeft == 0 ? AppColors.primary : AppColors.textTertiary),
+                      color: _secondsLeft == 0
+                          ? AppColors.primary
+                          : AppColors.textTertiary),
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _passwordStep(AuthProvider auth) {
+    return Form(
+      key: _passwordFormKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextFormField(
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            validator: (value) {
+              final email = (value ?? '').trim();
+              if (email.isEmpty) return 'Enter your email';
+              if (!RegExp(r'^[\w.\-+]+@[\w.\-]+\.[A-Za-z]{2,}$')
+                  .hasMatch(email)) {
+                return 'That email does not look right';
+              }
+              return null;
+            },
+            decoration: const InputDecoration(
+              labelText: 'Email',
+              prefixIcon: Icon(Icons.alternate_email, size: 19),
+            ),
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _passwordController,
+            obscureText: true,
+            autofillHints: const [AutofillHints.password],
+            validator: (value) =>
+                (value ?? '').isEmpty ? 'Enter your password' : null,
+            decoration: const InputDecoration(
+              labelText: 'Password',
+              prefixIcon: Icon(Icons.lock_outline, size: 19),
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => context.push('/password-reset'),
+              child: const Text('Forgot password?'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          AppButton(
+            label: 'Log in with password',
+            loading: _busy || auth.loading,
+            onPressed: _passwordLogin,
           ),
         ],
       ),
@@ -241,14 +394,16 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                 decoration: BoxDecoration(
                   color: AppColors.canvas,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: AppColors.divider),
                 ),
                 child: const Text('+91',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    style:
+                        TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -258,8 +413,10 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                   maxLength: 10,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   validator: Validators.phone,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                  decoration: const InputDecoration(hintText: 'Mobile number', counterText: ''),
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w600),
+                  decoration: const InputDecoration(
+                      hintText: 'Mobile number', counterText: ''),
                 ),
               ),
             ],

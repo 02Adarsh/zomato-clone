@@ -19,7 +19,11 @@ class User(AbstractBaseUser, PermissionsMixin):
         DELIVERY = "delivery", "Delivery Partner"
         ADMIN = "admin", "Administrator"
 
-    phone = models.CharField(max_length=15, unique=True, db_index=True)
+    # Phone is optional so a real email-only account does not need a fake number.
+    # Existing phone-based development accounts remain valid.
+    phone = models.CharField(
+        max_length=15, unique=True, db_index=True, null=True, blank=True
+    )
     email = models.EmailField(blank=True, null=True, unique=True)
     name = models.CharField(max_length=120, blank=True)
     avatar = models.ImageField(upload_to="avatars/", blank=True, null=True)
@@ -40,7 +44,9 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     objects = UserManager()
 
-    USERNAME_FIELD = "phone"
+    # Email is the Django login identifier. Phone remains available for legacy
+    # phone-based records and delivery addresses, but is not required.
+    USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["name"]
 
     class Meta:
@@ -49,12 +55,18 @@ class User(AbstractBaseUser, PermissionsMixin):
     def save(self, *args, **kwargs):
         if self.phone:
             self.phone = "".join(ch for ch in str(self.phone) if ch.isdigit())[-10:]
+        else:
+            self.phone = None
+        if self.email:
+            self.email = str(self.email).strip().lower()
+        else:
+            self.email = None
         if not self.referral_code:
             self.referral_code = unique_code(length=7)
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.name or 'User'} ({self.phone})"
+        return f"{self.name or 'User'} ({self.phone or self.email or 'no contact'})"
 
     @property
     def first_name_display(self):

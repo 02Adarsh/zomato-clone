@@ -7,6 +7,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from core import site as website
 from core import webapp
+from core.app_updates import AppVersionView
 from core.views import health_check, reverse_geocode
 
 api_patterns = [
@@ -26,6 +27,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/health/", health_check, name="health"),
     path("api/v1/geo/reverse/", reverse_geocode, name="reverse-geocode"),
+    path("api/v1/app/version/", AppVersionView.as_view(), name="app-version"),
     path("api/v1/", include(api_patterns)),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger"),

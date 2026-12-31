@@ -1,6 +1,6 @@
 """Public download page for the Android build.
 
-Drop the release APK at `backend/downloads/zomato.apk` (see DEPLOY-RENDER.md)
+Drop the debug-signed test APK at `backend/downloads/zomato.apk` (see DEPLOY-RENDER.md)
 and every user can install the app from https://<your-app>.onrender.com/download
 """
 from pathlib import Path

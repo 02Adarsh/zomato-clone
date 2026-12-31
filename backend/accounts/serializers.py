@@ -1,4 +1,6 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password as django_validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -108,6 +110,41 @@ class LoginSerializer(serializers.Serializer):
         return normalise_phone(value)
 
 
+class EmailPasswordLoginSerializer(serializers.Serializer):
+    """Email + password login; OTP remains available for passwordless users."""
+
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+
+class EmailPasswordResetSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+
+class EmailPasswordResetConfirmSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    code = serializers.CharField(max_length=8)
+    new_password = serializers.CharField(
+        min_length=6, write_only=True, trim_whitespace=False
+    )
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+    def validate_new_password(self, value):
+        try:
+            django_validate_password(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages)
+        return value
+
+
 class AddressSerializer(serializers.ModelSerializer):
     full_address = serializers.ReadOnlyField()
 
@@ -160,8 +197,27 @@ class EmailOTPVerifySerializer(serializers.Serializer):
     email = serializers.EmailField()
     code = serializers.CharField(max_length=8)
     name = serializers.CharField(max_length=120, required=False, allow_blank=True)
-    # A brand-new email account still needs a mobile number, like Zomato does.
+    # A new email account can optionally choose a password during OTP signup.
+    # Existing accounts must use the password-reset flow to change one.
+    password = serializers.CharField(
+        required=False, allow_blank=True, min_length=6,
+        write_only=True, trim_whitespace=False,
+    )
+    # Optional only for legacy local development; email-only production does not
+    # require or generate a phone number.
     phone = serializers.CharField(max_length=15, required=False, allow_blank=True)
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+    def validate_password(self, value):
+        if not value:
+            return value
+        try:
+            django_validate_password(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages)
+        return value
 
 
 class GoogleLoginSerializer(serializers.Serializer):

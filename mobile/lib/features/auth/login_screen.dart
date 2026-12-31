@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api/api_client.dart';
 import '../../core/config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/validators.dart';
@@ -23,11 +22,10 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   String? _pendingGoogleToken;
   final _formKey = GlobalKey<FormState>();
-  final _phoneController = TextEditingController(text: '9999999999');
+  final _phoneController = TextEditingController();
   bool _usePassword = false;
   bool _submitting = false;
   bool _googleBusy = false;
-  bool _showDemo = false;
 
   @override
   void dispose() {
@@ -381,77 +379,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
 
-              const SizedBox(height: 22),
-              // ---- Demo + server (dev helpers) -------------------------
-              InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => setState(() => _showDemo = !_showDemo),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFAFAFA),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.divider),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.science_outlined,
-                          size: 16, color: AppColors.textSecondary),
-                      const SizedBox(width: 8),
-                      const Expanded(
-                        child: Text('Demo accounts for testing',
-                            style: TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w700)),
-                      ),
-                      Icon(_showDemo ? Icons.expand_less : Icons.expand_more,
-                          size: 18, color: AppColors.textTertiary),
-                    ],
-                  ),
-                ),
-              ),
-              AnimatedCrossFade(
-                firstChild: const SizedBox(width: double.infinity),
-                secondChild: Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.only(top: 8),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFAFAFA),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.divider),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Customer: 9999999999 / demo1234\n'
-                        'Partner: 8800000000 / demo1234\n'
-                        'Rider: 9000000001 / demo1234\n'
-                        'Admin (web): 7000000000 / admin1234',
-                        style: const TextStyle(
-                            fontSize: 11.5,
-                            height: 1.6,
-                            color: AppColors.textSecondary),
-                      ),
-                      const SizedBox(height: 8),
-                      InkWell(
-                        onTap: _continue,
-                        child: const Text(
-                          'Tap to continue as demo customer →',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                crossFadeState:
-                    _showDemo ? CrossFadeState.showSecond : CrossFadeState.showFirst,
-                duration: const Duration(milliseconds: 200),
-              ),
               if (!kIsWeb) ...[
                 const SizedBox(height: 12),
                 _ServerRow(onChanged: () => setState(() {})),

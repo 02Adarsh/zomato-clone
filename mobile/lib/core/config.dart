@@ -12,6 +12,16 @@ class AppConfig {
 
   static const String appName = 'Zomato';
   static const String appTagline = 'Discover great food around you';
+  // Fallbacks for platforms where PackageInfo is unavailable (notably web).
+  // Keep these in sync with pubspec.yaml when making a release.
+  static const String appVersion = String.fromEnvironment(
+    'APP_VERSION',
+    defaultValue: '1.0.0',
+  );
+  static const int appBuildNumber = int.fromEnvironment(
+    'APP_BUILD_NUMBER',
+    defaultValue: 1,
+  );
 
   /// Google OAuth client ids (Google Cloud Console → Credentials).
   ///   Web client   : --dart-define=GOOGLE_CLIENT_ID=xxx.apps.googleusercontent.com
@@ -21,6 +31,14 @@ class AppConfig {
       String.fromEnvironment('GOOGLE_CLIENT_ID', defaultValue: '');
   static const String googleServerClientId =
       String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID', defaultValue: '');
+
+  /// Production release builds use real email OTP only. Debug builds keep the
+  /// older phone/Google flows for local development. You can also force it with
+  /// --dart-define=EMAIL_ONLY_AUTH=true.
+  static const bool emailOnlyAuth = bool.fromEnvironment(
+    'EMAIL_ONLY_AUTH',
+    defaultValue: !kDebugMode,
+  );
 
   static const String _override = String.fromEnvironment('API_BASE_URL');
   static const String _prefsKey = 'api_base_url';
@@ -41,7 +59,6 @@ class AppConfig {
 
   /// The platform default, ignoring any override.
   static String get defaultApiBaseUrl {
-
     if (kIsWeb) {
       final host = Uri.base.host;
       final port = Uri.base.hasPort
@@ -151,5 +168,4 @@ class AppConfig {
   static const Duration connectTimeout = Duration(seconds: 8);
   static const double defaultLat = 25.6093; // Patna
   static const double defaultLng = 85.1235;
-  static const String supportPhone = '7000000000';
 }

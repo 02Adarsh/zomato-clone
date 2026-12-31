@@ -31,7 +31,7 @@ $ip = (Get-NetIPAddress -AddressFamily IPv4 |
 Write-Host ""
 Write-Host "  App   : http://localhost:8000" -ForegroundColor Green
 if ($ip) { Write-Host "  Phone : http://${ip}:8000   (same Wi-Fi pe)" -ForegroundColor Green }
-Write-Host "  Login : 9999999999 / demo1234" -ForegroundColor Green
+Write-Host "  Login : Open the app and use email OTP" -ForegroundColor Green
 Write-Host ""
 
 & $py manage.py runserver 0.0.0.0:8000

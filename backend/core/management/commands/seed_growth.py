@@ -1,6 +1,6 @@
 """Seed the growth surfaces: Gold, meal plans, dish rails, dining, gift cards.
 
-Idempotent — safe to re-run after ``seed_demo --reset``.
+Local development utility only; production content is managed in Django admin.
 """
 import shutil
 from datetime import date, timedelta

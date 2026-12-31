@@ -9,7 +9,7 @@ Interactive docs (Swagger UI): `http://localhost:8000/api/docs/` · schema: `/ap
 Authorization: Bearer <access_token>
 ```
 
-Tokens come from `/auth/login/`, `/auth/otp/verify/` or `/auth/register/`.
+Production tokens come from `/auth/email-otp/verify/`. Legacy phone/password/Google endpoints are disabled when `EMAIL_ONLY_AUTH=1`.
 Access tokens live 120 min, refresh tokens 30 days (`/auth/token/refresh/`); the Flutter client
 refreshes automatically on a 401 and retries once.
 
@@ -32,26 +32,32 @@ refreshes automatically on a 401 and retries once.
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| POST | `/auth/register/` | — | Create an account (phone, name, optional password/referral) |
-| POST | `/auth/login/` | — | Phone + password → `{user, tokens}` |
-| POST | `/auth/otp/send/` | — | Send a 6-digit OTP (throttled 10/min) — dev echoes `debug_otp` |
-| POST | `/auth/otp/verify/` | — | Verify OTP → logs in, creating the account on first use |
+| POST | `/auth/email-otp/request/` | — | Send a real 6-digit code to an email address (Brevo SMTP in production) |
+| POST | `/auth/email-otp/verify/` | — | Verify email code → `{user, tokens}`; creates an email-only account on first use |
+| POST | `/auth/register/` | — | Legacy phone registration; disabled in email-only production |
+| POST | `/auth/login/` | — | Legacy phone + password; disabled in email-only production |
+| POST | `/auth/otp/send/` | — | Legacy mobile OTP; disabled in email-only production |
+| POST | `/auth/otp/verify/` | — | Legacy mobile OTP verification; disabled in email-only production |
+| POST | `/auth/google/` | — | Legacy Google login; disabled in email-only production |
 | POST | `/auth/logout/` | ✔ | Blacklists the refresh token |
 | POST | `/auth/token/refresh/` | — | Rotate the access token |
-| GET | `/auth/check-phone/?phone=` | — | `{exists, has_password}` — drives the login UX |
+| GET | `/auth/check-phone/?phone=` | — | Legacy login helper; disabled in email-only production |
 | GET/PATCH/DELETE | `/me/` | ✔ | Profile read / update (multipart avatar) / soft delete |
 | POST | `/me/fcm-token/` | ✔ | Register the device push token |
 | GET | `/wallet/` | ✔ | Balance, loyalty points, referral code, lifetime spend |
-| POST | `/wallet/` | ✔ | Top up `{amount}` (mock gateway) |
+| POST | `/wallet/` | ✔ | Top up `{amount}` (mock gateway in DEBUG; outside DEBUG returns 503 until a real gateway is configured) |
 
 ```http
-POST /api/v1/auth/otp/send/
-{ "phone": "9999999999", "purpose": "login" }
+POST /api/v1/auth/email-otp/request/
+{ "email": "you@example.com" }
 
 200 OK
-{ "message": "OTP sent to +91 9999999999", "expires_in": 300,
-  "is_new_user": false, "debug_otp": "482913" }
+{ "message": "Verification code sent to you@example.com", "expires_in": 300,
+  "existing_user": false }
 ```
+
+Production never returns `debug_otp`. If SMTP delivery is not configured, the
+request returns `503` instead of falsely reporting that an email was sent.
 
 **Addresses** — `GET/POST /addresses/`, `GET/PATCH/DELETE /addresses/{id}/`, `POST /addresses/{id}/set_default/`
 (labels `home|work|other`, lat/lng, max 10 per user).
@@ -243,7 +249,7 @@ Coupon guards: active window, `min_order`, restaurant scope, `usage_limit`, `per
 
 Everything the current app adds on top of classic delivery: Gold, budget assortment, healthy
 mode, dine-out bookings, gift cards, referrals, support chat and editorial collections.
-Seeded with `python manage.py seed_growth`.
+Content is managed through Django admin in production; `seed_growth` is only a local development utility.
 
 ### 9.1 Zomato Gold — `growth/`
 
@@ -337,27 +343,23 @@ GET /api/v1/health/
 
 ---
 
-## 11. The 55-check smoke test
+## 11. Regression tests
 
-`scripts/api_smoke_test.py` walks the entire customer journey against a live server:
-
-```
-health · home feed · restaurant list (+distance) · dish search · cuisine+veg filter ·
-restaurant detail+menu · OTP send · OTP verify+JWT · profile · password login ·
-add to cart · add second item · cart totals · apply coupon · coupon validate ·
-saved addresses · place order · live tracking · active orders · order history ·
-reorder · cancel · payment methods · offer banners · rating histogram ·
-post review · notifications · wallet summary · unified search ·
-backend-served imagery (dishes, cuisines, offers) · Gold plans · Gold subscribe →
-₹99 threshold + waived fees · Gold membership state · budget rail · healthy rail +
-meal plans · meal-plan subscribe · mind collections · collection detail · for-you rail ·
-dine-out venues · slots · booking · cancel · gift card purchase · gift card redeem ·
-referral code · referral apply · support ticket + auto-reply · support thread ·
-no-cutlery/contactless prefs · wallet top-up · OpenAPI schema
-```
-
-Run it with the server up:
+Run the production-relevant backend checks from `backend/`:
 
 ```bash
-python scripts/api_smoke_test.py     # → RESULT: 55 passed, 0 failed
+python manage.py test accounts orders
 ```
+
+These cover real email OTP request/verification, disabled legacy endpoints,
+missing-SMTP failure behavior, email-only admin users, and cart → checkout with
+`phone=None`. The browser regression is:
+
+```bash
+python tests/e2e_web_test.py
+```
+
+It uses a disposable local `DEBUG=True`, `EMAIL_ONLY_AUTH=1`,
+`OTP_DEBUG_RETURN=True` server and the compiled `/app/` release bundle. It checks
+email request, code entry, verification and navigation without phone, Google or
+shared demo credentials.

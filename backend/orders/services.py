@@ -150,7 +150,7 @@ def place_order(user, address, payment_method="cod", coupon_code=None, wallet_us
         restaurant=restaurant,
         address=address,
         delivery_name=address.receiver_name or user.name,
-        delivery_phone=address.receiver_phone or user.phone,
+        delivery_phone=address.receiver_phone or user.phone or "",
         delivery_address=address.full_address,
         delivery_latitude=address.latitude,
         delivery_longitude=address.longitude,

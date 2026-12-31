@@ -4,7 +4,7 @@
 
 - [ ] `DEBUG=False`, fresh 50+ char `SECRET_KEY`, `ALLOWED_HOSTS` set to your domains
 - [ ] PostgreSQL (not SQLite), daily backups + PITR
-- [ ] `OTP_DEBUG_RETURN=False` and a real SMS provider in `accounts/services.py`
+- [ ] `OTP_DEBUG_RETURN=False`, `EMAIL_ONLY_AUTH=1`, and real Brevo SMTP credentials
 - [ ] Razorpay/Stripe keys + webhook secret configured
 - [ ] FCM server key for push notifications
 - [ ] Media in object storage (S3/R2) — local disk does not survive container restarts
@@ -18,10 +18,12 @@
 
 ```bash
 docker compose up --build
-# Postgres 16 + gunicorn on :8000; migrates and seeds automatically
+# Postgres 16 + gunicorn on :8000; migrates without seeding
 ```
 
-The compose file runs `seed_demo` on boot — remove that line for a production database.
+The compose file does not seed a database. Use Django admin for real content; for an
+old development seed, run `python manage.py remove_seed_demo` (dry-run first), never
+`flush` on production.
 
 ## 2. Manual VPS deployment
 
@@ -90,7 +92,8 @@ sudo certbot --nginx -d api.yourdomain.com
 ```bash
 cd mobile
 flutter build web --release --web-renderer html \
-  --dart-define=API_BASE_URL=https://api.yourdomain.com/api/v1
+  --dart-define=API_BASE_URL=https://api.yourdomain.com/api/v1 \
+  --dart-define=EMAIL_ONLY_AUTH=true
 rsync -av build/web/ /var/www/zomato/
 ```
 
@@ -100,7 +103,7 @@ When the web build is served by Django (`backend/webapp/`), the app talks to the
 **Option B — Android**
 
 ```bash
-flutter build appbundle --release --dart-define=API_BASE_URL=https://api.yourdomain.com/api/v1
+flutter build appbundle --release --dart-define=API_BASE_URL=https://api.yourdomain.com/api/v1 --dart-define=EMAIL_ONLY_AUTH=true
 # upload build/app/outputs/bundle/release/app-release.aab to Play Console
 ```
 Checklist: application id (`com.zomatoclone.*`), signing key in `android/key.properties`,
@@ -109,8 +112,9 @@ Checklist: application id (`com.zomatoclone.*`), signing key in `android/key.pro
 **Option C — iOS**
 
 ```bash
+cd mobile
 cd ios && pod install && cd ..
-flutter build ipa --release --dart-define=API_BASE_URL=https://api.yourdomain.com/api/v1
+flutter build ipa --release --dart-define=API_BASE_URL=https://api.yourdomain.com/api/v1 --dart-define=EMAIL_ONLY_AUTH=true
 ```
 Checklist: bundle id, provisioning profile, `NSLocationWhenInUseUsageDescription` if you enable
 geolocation, App Store screenshots + privacy nutrition labels.
@@ -121,19 +125,20 @@ geolocation, App Store screenshots + privacy nutrition labels.
 
 | Concern | Move to |
 |---|---|
-| Order dispatch, push fan-out, OTP SMS | Celery + Redis (`orders/tasks.py` is already the seam) |
+| Order dispatch, push fan-out, email OTP delivery | Celery + Redis (`orders/tasks.py` is already the seam) |
 | Live rider positions | Django Channels/WebSocket or Firebase Realtime DB |
 | Menu & restaurant caching | Redis cache on `/home/` and `/restaurants/` |
 | Media | S3/R2 + CDN (set `STORAGES["default"]`) |
 | Search at scale | Postgres `pg_trgm`/full-text, then OpenSearch |
-| Payments | Razorpay/Stripe live keys + webhook signature verification (already implemented) |
+| Payments | Razorpay/Stripe live keys + verified webhook configuration; mock gateway is for development only |
 | Analytics | Segment/GA4 events from Flutter, warehouse exports from Postgres |
 
 ---
 
 ## 5. Go-live checklist (product)
 
-1. Replace seeded demo data; onboard real restaurants via the admin/partner API.
+1. Run `python manage.py remove_seed_demo` as a dry run, review it, then use `--apply`;
+   onboard real restaurants via the admin/partner API. Never run `flush` on production.
 2. Rebrand: app name, icon, splash, colours, domain — the Zomato trademark is not yours to ship.
 3. Legal: T&Cs, privacy policy, refund policy, FSSAI/licence display for restaurants.
 4. Support: help centre, refund SLA, rider escalation path.

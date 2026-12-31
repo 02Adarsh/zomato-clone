@@ -29,7 +29,7 @@ echo " Phone-ready server"
 echo "   App (mobile browser) : http://$IP:$PORT/"
 echo "   API                  : http://$IP:$PORT/api/v1/"
 echo "   Dart define          : --dart-define=API_BASE_URL=http://$IP:$PORT/api/v1"
-echo "   Login                : 9999999999 / demo1234"
+echo "   Login                : Use email OTP in the app"
 echo "──────────────────────────────────────────────────────────────"
 
 # ALLOWED_HOSTS defaults to "*" in .env.example, so LAN requests are accepted.

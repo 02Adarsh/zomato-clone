@@ -1,6 +1,4 @@
 import 'dart:async';
-
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -11,7 +9,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/catalog.dart';
 import '../../core/widgets/app_image.dart';
-import '../../core/widgets/cart_bar.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/dish_card.dart';
 import '../../core/voice/voice_search.dart';
@@ -20,7 +17,6 @@ import '../../core/widgets/restaurant_card.dart';
 import '../../core/widgets/zomato_filters.dart';
 import '../../core/widgets/motion.dart';
 import '../../core/widgets/zomato_nav.dart';
-import '../gold/gold_screen.dart';
 import '../../data/models/promo.dart';
 import '../../data/models/user.dart';
 import '../../state/auth_provider.dart';

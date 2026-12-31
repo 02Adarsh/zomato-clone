@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../theme/app_colors.dart';
 import 'common.dart';
 import '../../state/home_provider.dart';
 
@@ -27,9 +26,6 @@ class _ZomatoFilterSheet extends StatefulWidget {
 
 class _ZomatoFilterSheetState extends State<_ZomatoFilterSheet> {
   String tab = 'sort';
-  late String _initialSort;
-  late double? _initialRating;
-  late bool _initialVeg;
   bool _dirty = false;
 
   static const _rail = [
@@ -39,15 +35,6 @@ class _ZomatoFilterSheetState extends State<_ZomatoFilterSheet> {
     ('price', 'Dish Price', Icons.currency_rupee),
     ('trust', 'Trust Markers', Icons.verified_user_outlined),
   ];
-
-  @override
-  void initState() {
-    super.initState();
-    final home = context.read<HomeProvider>();
-    _initialSort = home.sort;
-    _initialRating = home.minRating;
-    _initialVeg = home.vegOnly;
-  }
 
   void _touch() => setState(() => _dirty = true);
 

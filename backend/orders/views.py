@@ -343,7 +343,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         if order.rider:
             rider_data = {
                 "name": order.rider.user.name,
-                "phone": order.rider.user.phone,
+                "phone": order.rider.user.phone or "",
                 "vehicle": f"{order.rider.vehicle_type} · {order.rider.vehicle_number}",
                 "rating": str(order.rider.rating),
                 "latitude": order.rider.current_latitude,
@@ -547,7 +547,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         order.refresh_from_db()
         data = OrderDetailSerializer(order, context={"request": request}).data
         data["assigned_rider"] = {"id": rider.id, "name": rider.user.name,
-                                  "phone": rider.user.phone}
+                                  "phone": rider.user.phone or ""}
         return Response(data)
 
     @action(detail=True, methods=["post"], permission_classes=[IsDeliveryPartner])

@@ -33,14 +33,21 @@ def touch_last_seen(user):
 
 
 def send_otp_email(email, code, purpose="login"):
-    """Send the login OTP by email.
+    """Send a real login OTP over the configured SMTP backend.
 
-    Uses Django's configured EMAIL_BACKEND: in development that is the console
-    backend (the code is printed in the runserver window), and in production set
-    EMAIL_HOST / EMAIL_HOST_USER / EMAIL_HOST_PASSWORD to send for real over SMTP.
+    Development uses Django's console backend. Production must have Brevo (or
+    another SMTP provider) configured; a missing/failed delivery returns False
+    so the API never falsely tells the user that an email was sent.
     """
     from django.conf import settings
     from django.core.mail import send_mail
+
+    if not settings.DEBUG and not settings.EMAIL_CONFIGURED:
+        logger.error(
+            "Email OTP not sent: configure EMAIL_HOST, EMAIL_HOST_USER and "
+            "EMAIL_HOST_PASSWORD (Brevo SMTP)."
+        )
+        return False
 
     subject = f"{code} is your Zomato Clone login code"
     message = (
@@ -49,15 +56,16 @@ def send_otp_email(email, code, purpose="login"):
         "If you did not request this, ignore this email.\n"
     )
     try:
-        send_mail(
+        sent = send_mail(
             subject,
             message,
             getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@zomatoclone.local"),
             [email],
-            fail_silently=True,
+            fail_silently=False,
         )
-        return True
-    except Exception:  # pragma: no cover - never block login on mail trouble
+        return bool(sent)
+    except Exception:  # pragma: no cover - delivery errors are logged, not hidden
+        logger.exception("Could not send login OTP to %s", email)
         return False
 
 

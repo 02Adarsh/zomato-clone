@@ -2,7 +2,7 @@
 PY ?= python3
 FLUTTER ?= flutter
 
-.PHONY: help install migrate seed run test api-test web mobile deploy-web docker clean
+.PHONY: help install migrate seed-dev run test api-test web mobile deploy-web docker clean
 
 help:            ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -14,7 +14,7 @@ install:         ## Install backend (pip) + mobile (pub) dependencies
 migrate:         ## Apply database migrations
 	cd backend && $(PY) manage.py migrate
 
-seed:            ## Load demo restaurants, menus, coupons, riders, orders
+seed-dev:        ## Explicit local-only development seed (never use in production)
 	cd backend && $(PY) manage.py seed_demo
 
 run:             ## Run the Django dev server (API + Flutter web on :8000)
@@ -28,11 +28,11 @@ api-test:        ## End-to-end API smoke test (30 checks) against the live serve
 	$(PY) scripts/api_smoke_test.py
 
 web:             ## Build the Flutter web bundle into backend/webapp
-	cd mobile && $(FLUTTER) build web --release --web-renderer html
+	cd mobile && $(FLUTTER) build web --release --web-renderer html --base-href /app/ --dart-define=EMAIL_ONLY_AUTH=true
 	rm -rf backend/webapp && cp -r mobile/build/web backend/webapp
 
 mobile:          ## Run the Flutter app on a connected device / emulator
-	cd mobile && $(FLUTTER) run
+	cd mobile && $(FLUTTER) run --dart-define=EMAIL_ONLY_AUTH=true
 
 docker:          ## Bring the whole stack up with docker compose
 	docker compose up --build

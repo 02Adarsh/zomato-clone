@@ -28,7 +28,10 @@ SKIP_DIRS = {
     ".idea", "dist", ".gradle", ".pytest_cache", ".vscode-test", ".venv-win",
     "staticfiles", "webapp-tmp",
 }
-SKIP_FILES = {"local.properties", ".DS_Store", "db.sqlite3"}
+SKIP_FILES = {
+    "local.properties", ".DS_Store", "db.sqlite3", ".env", ".env.local",
+    ".env.production", "key.properties",
+}
 
 
 def iter_files():
@@ -66,11 +69,27 @@ def latest_manifest() -> tuple[str | None, dict[str, str]]:
 def write_zip(name: str, paths: list[pathlib.Path], notes: str | None = None) -> pathlib.Path:
     DIST.mkdir(exist_ok=True)
     out = DIST / name
+    notes_rel = f"UPDATE-NOTES-{name.replace('zomato-', '').replace('.zip', '')}.txt"
+    # A patch is an overlay, so every archive path must be unique. In
+    # particular, UPDATE-NOTES-vN.txt can be both a changed file and the
+    # generated change list; never emit it twice.
+    entries: dict[str, pathlib.Path] = {}
+    for path in paths:
+        rel = path.relative_to(ROOT).as_posix()
+        if rel != notes_rel:
+            entries[rel] = path
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         if notes:
-            z.writestr(f"zomato-clone/UPDATE-NOTES-{name.replace('zomato-', '').replace('.zip', '')}.txt", notes)
-        for path in paths:
-            z.write(path, pathlib.Path("zomato-clone") / path.relative_to(ROOT))
+            custom_notes = ROOT / notes_rel
+            content = custom_notes.read_text() if custom_notes.exists() else ""
+            z.writestr(
+                f"zomato-clone/{notes_rel}",
+                (content.rstrip() + "\n\n" if content else "") + notes,
+            )
+        elif notes_rel in {p.relative_to(ROOT).as_posix() for p in paths}:
+            z.write(ROOT / notes_rel, f"zomato-clone/{notes_rel}")
+        for rel, path in sorted(entries.items()):
+            z.write(path, pathlib.Path("zomato-clone") / rel)
     shutil.copy(out, ROOT.parent / name)
     return out
 

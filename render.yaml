@@ -6,7 +6,7 @@ services:
     runtime: python
     plan: free
     rootDir: backend
-    buildCommand: "./build.sh"
+    buildCommand: "bash ./build.sh"
     startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120"
     healthCheckPath: /api/v1/health/
     envVars:
@@ -19,8 +19,16 @@ services:
       - key: ALLOWED_HOSTS
         value: "*"
       - key: OTP_DEBUG_RETURN
+        value: "0"
+      - key: EMAIL_ONLY_AUTH
         value: "1"
-      - key: SEED_ON_DEPLOY
+      # Brevo SMTP credentials are added in Render Environment, never in Git:
+      # EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, DEFAULT_FROM_EMAIL
+      - key: EMAIL_HOST
+        value: "smtp-relay.brevo.com"
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
         value: "1"
       - key: DATABASE_URL
         fromDatabase:

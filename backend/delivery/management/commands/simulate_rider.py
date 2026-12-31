@@ -1,4 +1,4 @@
-"""Move a demo rider in real time so the live-tracking map can be tested.
+"""Move an assigned rider in real time so the live-tracking map can be tested.
 
 Usage (backend folder, while `runserver` is running in another terminal):
 
@@ -35,7 +35,7 @@ def haversine_km(lat1, lon1, lat2, lon2):
 
 
 class Command(BaseCommand):
-    help = "Simulate a rider moving toward the delivery address (live-tracking demo)."
+    help = "Simulate a rider moving toward the delivery address (live-tracking test utility)."
 
     def add_arguments(self, parser):
         parser.add_argument("--order", type=int, default=None, help="Order id")
@@ -107,12 +107,10 @@ class Command(BaseCommand):
         return order
 
     def _ensure_rider(self, order):
-        """Assign the demo rider account if the order has none yet."""
-        rider = DeliveryPartner.objects.filter(user__phone="9000000001").first()
+        """Assign an active delivery partner if the order has none yet."""
+        rider = DeliveryPartner.objects.filter(is_active=True).first()
         if not rider:
-            rider = DeliveryPartner.objects.filter(is_active=True).first()
-        if not rider:
-            raise CommandError("No delivery partner found — run the seed command first.")
+            raise CommandError("No active delivery partner found — create one in Django admin.")
         rider.assign(order)
         order.refresh_from_db()
         return rider

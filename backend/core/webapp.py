@@ -1,7 +1,7 @@
 """Serves the compiled Flutter web build from Django so the app and the API
 share one origin (no CORS, no mixed content, and the live preview just works).
 
-    cd mobile && flutter build web --release --web-renderer html
+    cd mobile && flutter build web --release --web-renderer html --base-href /app/ --dart-define=EMAIL_ONLY_AUTH=true
     cp -r mobile/build/web backend/webapp
 """
 import mimetypes

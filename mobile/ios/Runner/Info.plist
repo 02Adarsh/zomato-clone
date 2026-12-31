@@ -6,15 +6,18 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>Zomato</string>
-	<!-- Development only: lets the simulator/device reach the local Django server
-	     over plain HTTP. Drop this block when you ship over HTTPS. -->
+	<!-- Production uses HTTPS. Local networking remains available for development. -->
 	<key>NSAppTransportSecurity</key>
 	<dict>
-		<key>NSAllowsArbitraryLoads</key>
-		<true/>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Zomato uses your location to find nearby restaurants and delivery addresses.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Zomato uses the microphone for voice search.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Zomato lets you choose photos for your profile.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -22,7 +25,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>zomato_clone</string>
+	<string>Zomato</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

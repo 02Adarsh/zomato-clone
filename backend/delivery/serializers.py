@@ -5,7 +5,7 @@ from .models import DeliveryPartner, DeliveryPayout, OrderTrackPoint
 
 class DeliveryPartnerSerializer(serializers.ModelSerializer):
     name = serializers.CharField(source="user.name", read_only=True)
-    phone = serializers.CharField(source="user.phone", read_only=True)
+    phone = serializers.SerializerMethodField()
     active_order = serializers.SerializerMethodField()
 
     class Meta:
@@ -14,6 +14,9 @@ class DeliveryPartnerSerializer(serializers.ModelSerializer):
                   "current_latitude", "current_longitude", "is_available", "is_active",
                   "is_verified", "rating", "total_deliveries", "earnings", "active_order")
         read_only_fields = ("id", "rating", "total_deliveries", "earnings", "is_verified")
+
+    def get_phone(self, obj):
+        return obj.user.phone or ""
 
     def get_active_order(self, obj):
         order = obj.orders.filter(status__in=["accepted", "preparing", "ready", "picked_up",

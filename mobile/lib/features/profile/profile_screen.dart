@@ -10,6 +10,7 @@ import '../../core/widgets/common.dart';
 import '../../state/auth_provider.dart';
 import '../../state/home_provider.dart';
 import '../../state/order_provider.dart';
+import '../../state/update_provider.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -42,7 +43,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.canPop() ? context.pop() : context.go('/home'),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/home'),
         ),
         title: const SizedBox.shrink(),
         actions: [
@@ -56,6 +58,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         color: AppColors.primary,
         onRefresh: () async {
           await context.read<AuthProvider>().refreshProfile();
+          if (!mounted) return;
           await context.read<AuthProvider>().loadWallet();
         },
         child: ListView(
@@ -64,7 +67,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             if (user == null)
               const Padding(
                 padding: EdgeInsets.all(24),
-                child: EmptyState(title: 'You are logged out', message: 'Log in to see your account.'),
+                child: EmptyState(
+                    title: 'You are logged out',
+                    message: 'Log in to see your account.'),
               )
             else ...[
               _identityCard(auth),
@@ -72,7 +77,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _moneyCards(auth),
               const SizedBox(height: 12),
               _plainGroup([
-                _row(Icons.support_agent, 'Online ordering help', () => context.push('/support')),
+                _row(Icons.support_agent, 'Online ordering help',
+                    () => context.push('/support')),
                 _row(Icons.visibility_off_outlined, 'Hidden Restaurants',
                     () => context.push('/favorites')),
                 _row(Icons.storefront_outlined, 'Hear from restaurants',
@@ -82,26 +88,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _section(
                 title: 'Feeding India',
                 items: [
-                  _row(Icons.volunteer_activism_outlined, 'Your impact', _impact),
+                  _row(Icons.volunteer_activism_outlined, 'Your impact',
+                      _impact),
                   _impactNote(),
-                  _row(Icons.receipt_outlined, 'Get donation receipt', _receipts),
+                  _row(Icons.receipt_outlined, 'Get donation receipt',
+                      _receipts),
                 ],
               ),
               const SizedBox(height: 12),
               _section(
                 title: 'Gift cards & credits',
                 items: [
-                  _row(Icons.card_giftcard, 'Buy Gift Card', () => context.push('/gift-cards')),
+                  _row(Icons.card_giftcard, 'Buy Gift Card',
+                      () => context.push('/gift-cards')),
                   _row(Icons.confirmation_number_outlined, 'Claim Gift Card',
                       () => context.push('/gift-cards')),
-                  _row(Icons.savings_outlined, 'Zomato Credits', () => context.push('/wallet')),
+                  _row(Icons.savings_outlined, 'Zomato Credits',
+                      () => context.push('/wallet')),
                 ],
               ),
               const SizedBox(height: 12),
               _section(
                 title: 'Lookback & more',
                 items: [
-                  _row(Icons.sentiment_satisfied_alt_outlined, 'Lookback ${DateTime.now().year}',
+                  _row(
+                      Icons.sentiment_satisfied_alt_outlined,
+                      'Lookback ${DateTime.now().year}',
                       () => context.go('/orders')),
                   _row(Icons.credit_card_outlined, 'Eternal SBI Credit Card',
                       () => context.push('/wallet')),
@@ -111,20 +123,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _section(
                 title: 'Your preferences',
                 items: [
-                  _row(Icons.check_box_outlined, 'Veg Mode', () => context.go('/home'),
-                      trailingText: context.watch<HomeProvider>().vegOnly ? 'On' : 'Off'),
-                  _row(Icons.design_services_outlined, 'Host Mode', _toggleHostMode,
-                      trailingText: context.watch<HomeProvider>().hostMode ? 'On' : 'Off'),
+                  _row(Icons.check_box_outlined, 'Veg Mode',
+                      () => context.go('/home'),
+                      trailingText:
+                          context.watch<HomeProvider>().vegOnly ? 'On' : 'Off'),
+                  _row(Icons.design_services_outlined, 'Host Mode',
+                      _toggleHostMode,
+                      trailingText: context.watch<HomeProvider>().hostMode
+                          ? 'On'
+                          : 'Off'),
                   SwitchListTile(
                     dense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14),
                     value: true,
                     onChanged: (_) {},
-                    secondary: const Icon(Icons.star_border, size: 19, color: AppColors.textSecondary),
+                    secondary: const Icon(Icons.star_border,
+                        size: 19, color: AppColors.textSecondary),
                     title: const Text('Show personalised ratings',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                        style: TextStyle(
+                            fontSize: 13, fontWeight: FontWeight.w500)),
                   ),
-                  _row(Icons.palette_outlined, 'Appearance', () => _showSettings(context, auth),
+                  _row(Icons.palette_outlined, 'Appearance',
+                      () => _showSettings(context, auth),
                       trailingText: 'Light'),
                   _row(Icons.account_balance_wallet_outlined, 'Payment methods',
                       () => context.push('/payment-methods')),
@@ -134,33 +154,50 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _section(
                 title: 'Food delivery',
                 items: [
-                  _row(Icons.receipt_long_outlined, 'Your orders', () => context.go('/orders'),
-                      trailingText: '${orders.history.length + orders.active.length}'),
-                  _row(Icons.location_on_outlined, 'Addresses', () => context.push('/addresses'),
+                  _row(Icons.receipt_long_outlined, 'Your orders',
+                      () => context.go('/orders'),
+                      trailingText:
+                          '${orders.history.length + orders.active.length}'),
+                  _row(Icons.location_on_outlined, 'Addresses',
+                      () => context.push('/addresses'),
                       trailingText: '${auth.addresses.length}'),
                   _row(Icons.account_balance_wallet_outlined, 'Money & refunds',
                       () => context.push('/wallet'),
-                      trailingText: Formatters.money(auth.wallet?.balance ?? user.walletBalance)),
-                  _row(Icons.local_offer_outlined, 'Offers & coupons', () => context.push('/offers')),
-                  _row(Icons.card_giftcard, 'Gift cards', () => context.push('/gift-cards')),
-                  _row(Icons.group_add_outlined, 'Refer & earn ₹100', () => context.push('/referral')),
-                  _row(Icons.restaurant_outlined, 'Dine out bookings', () => context.push('/dineout')),
-                  _row(Icons.eco_outlined, 'Healthy & meal plans', () => context.push('/healthy')),
-                  _row(Icons.currency_rupee, 'Meals under ₹250', () => context.push('/budget')),
-                  _row(Icons.favorite_border, 'Favourites', () => context.push('/favorites')),
+                      trailingText: Formatters.money(
+                          auth.wallet?.balance ?? user.walletBalance)),
+                  _row(Icons.local_offer_outlined, 'Offers & coupons',
+                      () => context.push('/offers')),
+                  _row(Icons.card_giftcard, 'Gift cards',
+                      () => context.push('/gift-cards')),
+                  _row(Icons.group_add_outlined, 'Refer & earn ₹100',
+                      () => context.push('/referral')),
+                  _row(Icons.restaurant_outlined, 'Dine out bookings',
+                      () => context.push('/dineout')),
+                  _row(Icons.eco_outlined, 'Healthy & meal plans',
+                      () => context.push('/healthy')),
+                  _row(Icons.currency_rupee, 'Meals under ₹250',
+                      () => context.push('/budget')),
+                  _row(Icons.favorite_border, 'Favourites',
+                      () => context.push('/favorites')),
                 ],
               ),
               const SizedBox(height: 12),
               _section(
                 title: 'More',
                 items: [
-                  _row(Icons.thumb_up_alt_outlined, 'Your feedback', () => context.push('/support')),
-                  _row(Icons.info_outline, 'About', () => _about()),
-                  _row(Icons.rate_review_outlined, 'Send feedback', () => context.push('/support')),
-                  _row(Icons.warning_amber_outlined, 'Report a safety emergency',
+                  _row(Icons.thumb_up_alt_outlined, 'Your feedback',
                       () => context.push('/support')),
-                  _row(Icons.accessibility_new, 'Accessibility', () => _showSettings(context, auth)),
-                  _row(Icons.settings_outlined, 'Settings', () => _showSettings(context, auth)),
+                  _row(Icons.info_outline, 'About', () => _about()),
+                  _row(Icons.rate_review_outlined, 'Send feedback',
+                      () => context.push('/support')),
+                  _row(
+                      Icons.warning_amber_outlined,
+                      'Report a safety emergency',
+                      () => context.push('/support')),
+                  _row(Icons.accessibility_new, 'Accessibility',
+                      () => _showSettings(context, auth)),
+                  _row(Icons.settings_outlined, 'Settings',
+                      () => _showSettings(context, auth)),
                   _row(Icons.power_settings_new, 'Log out', () async {
                     await auth.logout();
                     if (!context.mounted) return;
@@ -173,7 +210,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Text(
                   '${AppConfig.appName} clone · v1.0.0\nFlutter + Django REST Framework',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 10.5, color: AppColors.textTertiary, height: 1.5),
+                  style: const TextStyle(
+                      fontSize: 10.5,
+                      color: AppColors.textTertiary,
+                      height: 1.5),
                 ),
               ),
             ],
@@ -222,7 +262,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         user.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                        style: const TextStyle(
+                            fontSize: 22, fontWeight: FontWeight.w800),
                       ),
                       const SizedBox(height: 6),
                       GestureDetector(
@@ -234,7 +275,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.primary)),
-                            Icon(Icons.chevron_right, size: 16, color: AppColors.primary),
+                            Icon(Icons.chevron_right,
+                                size: 16, color: AppColors.primary),
                           ],
                         ),
                       ),
@@ -242,7 +284,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
                 Text('$points pts',
-                    style: const TextStyle(fontSize: 11, color: AppColors.textTertiary)),
+                    style: const TextStyle(
+                        fontSize: 11, color: AppColors.textTertiary)),
               ],
             ),
           ),
@@ -271,9 +314,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const Expanded(
                     child: Text('Join Zomato Gold',
                         style: TextStyle(
-                            color: Color(0xFFF5C462), fontSize: 15.5, fontWeight: FontWeight.w800)),
+                            color: Color(0xFFF5C462),
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w800)),
                   ),
-                  const Icon(Icons.chevron_right, color: Color(0xFFF5C462), size: 20),
+                  const Icon(Icons.chevron_right,
+                      color: Color(0xFFF5C462), size: 20),
                 ],
               ),
             ),
@@ -325,7 +371,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(
+            color: Colors.white, borderRadius: BorderRadius.circular(12)),
         child: Row(
           children: [
             Container(
@@ -349,19 +396,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: Text(title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                            style: const TextStyle(
+                                fontSize: 11.5, fontWeight: FontWeight.w700)),
                       ),
                       if (badge != null) ...[
                         const SizedBox(width: 4),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 4, vertical: 1),
                           decoration: BoxDecoration(
                             color: AppColors.primary,
                             borderRadius: BorderRadius.circular(3),
                           ),
                           child: Text(badge,
                               style: const TextStyle(
-                                  color: Colors.white, fontSize: 7, fontWeight: FontWeight.w900)),
+                                  color: Colors.white,
+                                  fontSize: 7,
+                                  fontWeight: FontWeight.w900)),
                         ),
                       ],
                     ],
@@ -386,7 +437,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _plainGroup(List<Widget> children) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+          color: Colors.white, borderRadius: BorderRadius.circular(12)),
       child: Column(children: children),
     );
   }
@@ -407,7 +459,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               SizedBox(width: 10),
               Expanded(
                 child: Text('1 meal served! You have already won a smile.',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    style:
+                        TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
               ),
             ],
           ),
@@ -418,7 +471,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12),
       padding: const EdgeInsets.only(top: 6, bottom: 4),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+          color: Colors.white, borderRadius: BorderRadius.circular(12)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -436,7 +490,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(title,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w800)),
               ],
             ),
           ),
@@ -446,22 +501,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _row(IconData icon, String label, VoidCallback onTap, {String? trailingText}) {
+  Widget _row(IconData icon, String label, VoidCallback onTap,
+      {String? trailingText}) {
     return ListTile(
       dense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14),
       visualDensity: const VisualDensity(vertical: -1),
       leading: Icon(icon, size: 19, color: AppColors.textSecondary),
-      title: Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
+      title: Text(label,
+          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (trailingText != null) ...[
             Text(trailingText,
-                style: const TextStyle(fontSize: 12, color: AppColors.textTertiary)),
+                style: const TextStyle(
+                    fontSize: 12, color: AppColors.textTertiary)),
             const SizedBox(width: 2),
           ],
-          const Icon(Icons.chevron_right, size: 18, color: AppColors.textSecondary),
+          const Icon(Icons.chevron_right,
+              size: 18, color: AppColors.textSecondary),
         ],
       ),
       onTap: onTap,
@@ -471,14 +530,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// Feeding India impact — real numbers from your delivered orders.
   void _impact() {
     final orderProvider = context.read<OrderProvider>();
-    final delivered = orderProvider.history
-        .where((o) => o.status == 'delivered')
-        .length;
+    final delivered =
+        orderProvider.history.where((o) => o.status == 'delivered').length;
     final meals = delivered + 1;
     _info(
       'Your impact',
       'You have helped serve $meals meals through Feeding India. Every delivered '
-      'order adds one meal to a community kitchen near you.',
+          'order adds one meal to a community kitchen near you.',
     );
   }
 
@@ -486,7 +544,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _receipts() {
     final orders = context.read<OrderProvider>().history.take(3).toList();
     if (orders.isEmpty) {
-      _info('Get donation receipt', 'Place your first order to receive a donation receipt.');
+      _info('Get donation receipt',
+          'Place your first order to receive a donation receipt.');
       return;
     }
     showModalBottomSheet<void>(
@@ -508,13 +567,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 leading: const Icon(Icons.receipt_long_outlined,
                     size: 20, color: AppColors.textSecondary),
                 title: Text('Receipt #${order.orderNumber}',
-                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                    style: const TextStyle(
+                        fontSize: 13.5, fontWeight: FontWeight.w600)),
                 subtitle: Text('Feeding India · 1 meal donated',
                     style: const TextStyle(fontSize: 12)),
                 trailing: const Icon(Icons.download_rounded, size: 18),
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  AppSnack.show(context, 'Receipt #${order.orderNumber} saved to your device.');
+                  AppSnack.show(context,
+                      'Receipt #${order.orderNumber} saved to your device.');
                 },
               ),
             const SizedBox(height: 8),
@@ -536,7 +597,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: Text(title,
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-        content: Text(message, style: const TextStyle(fontSize: 14, height: 1.4)),
+        content:
+            Text(message, style: const TextStyle(fontSize: 14, height: 1.4)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
@@ -551,9 +613,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     showAboutDialog(
       context: context,
       applicationName: '${AppConfig.appName} clone',
-      applicationVersion: 'v1.0.0',
+      applicationVersion:
+          'v${AppConfig.appVersion} (${AppConfig.appBuildNumber})',
       children: const [
-        Text('A full Zomato-style food delivery app built with Flutter and Django REST '
+        Text(
+            'A full Zomato-style food delivery app built with Flutter and Django REST '
             'Framework — restaurants, live order tracking, Gold, partner and rider apps.'),
       ],
     );
@@ -591,7 +655,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               decoration: const InputDecoration(labelText: 'Email'),
             ),
             const SizedBox(height: 16),
-            AppButton(label: 'Save', onPressed: () => Navigator.pop(context, true)),
+            AppButton(
+                label: 'Save', onPressed: () => Navigator.pop(context, true)),
           ],
         ),
       ),
@@ -602,7 +667,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         email: emailController.text.trim(),
       );
       if (!mounted) return;
-      AppSnack.show(context, ok ? 'Profile updated' : (auth.error ?? 'Update failed'),
+      AppSnack.show(
+          context, ok ? 'Profile updated' : (auth.error ?? 'Update failed'),
           error: !ok);
     }
   }
@@ -622,7 +688,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SwitchListTile(
               value: true,
               onChanged: null,
-              title: Text('Push notifications', style: TextStyle(fontSize: 13.5)),
+              title:
+                  Text('Push notifications', style: TextStyle(fontSize: 13.5)),
               subtitle: Text('Order updates, offers and reminders'),
             ),
             const SwitchListTile(
@@ -632,12 +699,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
               subtitle: Text('Show only vegetarian restaurants'),
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline, size: 20, color: AppColors.primary),
+              leading: const Icon(Icons.system_update_alt_rounded, size: 20),
+              title: const Text('Check for updates',
+                  style: TextStyle(fontSize: 13.5)),
+              subtitle: const Text('Check for a newer Android release',
+                  style: TextStyle(fontSize: 12)),
+              onTap: () async {
+                final updates = context.read<UpdateProvider>();
+                await updates.checkForUpdates(force: true);
+                if (!context.mounted) return;
+                if (updates.availableUpdate != null) {
+                  AppSnack.show(context,
+                      'Update available: version ${updates.availableUpdate!.version}');
+                } else if (updates.error != null) {
+                  AppSnack.show(context, updates.error!, error: true);
+                } else {
+                  AppSnack.show(context, 'You are using the latest version');
+                }
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline,
+                  size: 20, color: AppColors.primary),
               title: const Text('Delete account',
                   style: TextStyle(fontSize: 13.5, color: AppColors.primary)),
               onTap: () {
                 Navigator.pop(context);
-                AppSnack.show(context, 'Write to support to delete your account.', error: true);
+                AppSnack.show(
+                    context, 'Write to support to delete your account.',
+                    error: true);
               },
             ),
             const SizedBox(height: 8),
@@ -646,20 +736,4 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
-}
-
-class _MenuItem {
-  const _MenuItem({
-    required this.icon,
-    required this.label,
-    this.trailing,
-    this.onTap,
-    this.danger = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final String? trailing;
-  final VoidCallback? onTap;
-  final bool danger;
 }

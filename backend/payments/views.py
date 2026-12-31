@@ -1,3 +1,7 @@
+import hashlib
+import hmac
+
+from django.conf import settings
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework import status, viewsets
@@ -47,6 +51,11 @@ class PaymentViewSet(viewsets.ReadOnlyModelViewSet):
     def confirm(self, request, pk=None):
         """Mock/UPI confirmation callback. In production Razorpay calls /webhook/."""
         payment = self.get_object()
+        if not settings.DEBUG and payment.gateway != Payment.Gateway.COD:
+            return Response(
+                {"detail": "Payment confirmation must come from the configured gateway webhook."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         serializer = ConfirmPaymentSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         success = serializer.validated_data.get("success", True)
@@ -68,7 +77,17 @@ class PaymentViewSet(viewsets.ReadOnlyModelViewSet):
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def razorpay_webhook(request):
-    """Point the Razorpay dashboard webhook here (payment.captured / failed)."""
+    """Verify and process a Razorpay payment.captured / failed webhook."""
+    signature = request.headers.get("X-Razorpay-Signature", "")
+    secret = settings.RAZORPAY_KEY_SECRET
+    expected = (
+        hmac.new(secret.encode(), request.body, hashlib.sha256).hexdigest()
+        if secret else ""
+    )
+    if not secret or not hmac.compare_digest(expected, signature):
+        return JsonResponse(
+            {"status": "error", "detail": "Invalid webhook signature"}, status=400
+        )
     event = request.data.get("event", "")
     entity = (request.data.get("payload", {}).get("payment", {}) or {}).get("entity", {}) or {}
     gateway_order_id = entity.get("order_id")

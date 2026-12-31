@@ -8,21 +8,21 @@ Both halves are real, runnable code that was compiled and tested — not scaffol
 |---|---|
 | **Backend** | Django 6 · DRF · SimpleJWT · PostgreSQL/SQLite · drf-spectacular · Celery-ready hooks |
 | **Mobile app** | Flutter 3.27 · Provider · go_router · Dio · cached_network_image |
-| **Verified** | 55/55 API checks · 15/15 Flutter tests · 24/24 browser E2E checks · `flutter analyze` clean |
+| **Verified** | Django auth + nullable-phone checkout tests · Flutter web + fresh AOT APK checks · email-only browser regression |
 
 ---
 
 ## 1. What is included
 
 ### Customer app (Flutter)
-- **Onboarding → phone/OTP or password login → home** with the Zomato-style layout
+- **Onboarding → email OTP login (production) → home** with the Zomato-style layout
 - **Discovery**: photo offer carousel, "what's on your mind" dish circles, cuisines, and four personalised rails — *For you*, *Meals under ₹250*, *Healthy*, *Dine out* — plus top-rated / fastest / pure-veg, distance-aware sorting
 - **Search**: unified restaurant + dish search with debounce, veg filter, rating filter, 5 sort modes
 - **Restaurant page**: cover hero, ratings histogram, tabbed menu/reviews, veg-only toggle, item customisation sheet (portions + add-ons + notes)
 - **Cart**: quantity steppers, "replace cart?" flow across restaurants, coupon apply/remove, rider tip, instructions, live bill breakdown
-- **Checkout**: saved addresses, 5 payment methods, wallet usage, order placement
+- **Checkout**: saved addresses, configured payment methods, wallet usage, order placement
 - **Live tracking**: ETA countdown, animated progress, rider card with call button, 7-step timeline, delivery OTP, cancel + rate + reorder
-- **Account**: profile edit, wallet & top-up, referral code, favourites, addresses CRUD with default flag, notifications, order history
+- **Account**: profile edit, wallet balance/order history (top-up requires a real gateway), referral code, favourites, addresses CRUD with default flag, notifications, order history
 
 ### 2026 features (built end to end)
 - **Zomato Gold**: plan sheet (₹99/3-mo, ₹999/yr, Silver), membership status card, subscribe/extend/cancel, auto-renew, and Gold-aware pricing — free delivery above ₹99, surge + rain fees waived, member savings line on the bill
@@ -38,7 +38,7 @@ Both halves are real, runnable code that was compiled and tested — not scaffol
 - **All imagery served by the backend** — 77 real photographs under `/media/` (dishes, cuisines, restaurant covers, banners) with attribution in `backend/media/IMAGE_CREDITS.json`; no hotlinks, no placeholders
 
 ### Backend (Django REST)
-- **Auth**: custom `User` (phone-first), OTP login (throttled, expiry + attempt limits), password login, JWT access/refresh with auto-refresh on the client, role-based accounts (customer / restaurant / delivery / admin)
+- **Auth**: email OTP through SMTP in production (throttled, expiry + attempt limits), JWT access/refresh with auto-refresh on the client, role-based accounts; legacy phone/Google flows are disabled when `EMAIL_ONLY_AUTH=1`
 - **Catalogue**: cuisines, restaurants (geo distance, radius, open-now, veg, price, rating, sort), menu categories, items with variants/add-ons, partner CRUD
 - **Cart & pricing engine**: single source of truth for subtotal, delivery fee, packaging, GST, platform fee, coupon discount, wallet, tip
 - **Orders**: atomic placement, immutable order snapshots, 9-state lifecycle, status audit log, cancel + refund to wallet, reorder, live tracking payload
@@ -60,7 +60,7 @@ python3 -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts
 pip install -r requirements.txt
 cp .env.example .env
 python manage.py migrate
-python manage.py seed_demo            # 8 restaurants, 54 dishes, coupons, riders, orders
+# Add real restaurants and menus through /admin/ — no demo seed is loaded.
 python manage.py runserver 0.0.0.0:8000
 ```
 
@@ -75,17 +75,12 @@ flutter pub get
 flutter run                 # Android emulator → talks to 10.0.2.2:8000 automatically
 ```
 
-### Demo accounts (seeded)
+### Login
 
-| Role | Phone | Password |
-|---|---|---|
-| Customer | `9999999999` | `demo1234` |
-| Restaurant partner | `8800000000` | `demo1234` |
-| Delivery partner | `9000000001` | `demo1234` |
-| Django admin | `7000000000` | `admin1234` |
-
-OTP login works for any number; in development the code is returned by the API **and auto-filled**
-in the app (set `OTP_DEBUG_RETURN=False` in production).
+Production uses **real email OTP login through Brevo SMTP** and never seeds demo
+accounts. For local development, the console prints the code; production never
+returns `debug_otp`. Set `EMAIL_ONLY_AUTH=1` and the Brevo SMTP variables described
+in `DEPLOY-RENDER.md`.
 
 ### Run it on a phone
 
@@ -124,7 +119,7 @@ Flutter app (Dart)                        Django API (Python)
 zomato_clone/
 ├── backend/
 │   ├── config/                 settings, urls, wsgi/asgi
-│   ├── core/                   base model, pagination, permissions, seed command
+│   ├── core/                   base model, pagination, permissions, targeted seed cleanup
 │   ├── accounts/               User, OTP, Address, Favorite, wallet
 │   ├── restaurants/            Restaurant, Cuisine, Menu*, filters
 │   ├── orders/                 Cart, Order, pricing engine, lifecycle
@@ -145,11 +140,11 @@ zomato_clone/
 │   │                           gold, discovery, dining, rewards, support
 │   └── test/                   15 unit + widget tests
 ├── docs/                       API.md, DEPLOYMENT.md, screenshots
-├── scripts/api_smoke_test.py   55-check API journey
-├── scripts/reset_demo_state.py  tidies the artefacts the suites create
-├── tests/e2e_web_test.py       Playwright browser E2E of the Flutter build
-├── docker-compose.yml          Postgres + gunicorn, auto-migrate + seed
-└── Makefile                    make install / seed / run / test / web / docker
+├── scripts/api_smoke_test.py   disposable local-development API journey
+├── scripts/reset_demo_state.py safe wrapper for targeted seed cleanup
+├── tests/e2e_web_test.py       email-only Playwright browser regression
+├── docker-compose.yml          local Postgres + gunicorn, no automatic seed
+└── Makefile                    make install / seed-dev / run / test / web / docker
 ```
 
 ---
@@ -183,18 +178,17 @@ More in [`docs/screens/`](docs/screens) — onboarding, login, explore, orders, 
 ## 5. Testing
 
 ```bash
-make test          # Django system checks + 15 Flutter tests
-make api-test      # 55-check API journey (needs the server running)
-python tests/e2e_web_test.py   # 24-check Playwright E2E on the compiled Flutter web build
-python scripts/reset_demo_state.py   # tidy the artefacts the suites create
-# (the browser suite prepares its own cart / bookings / wallet first, so it is repeatable)
+cd backend && python manage.py test accounts orders   # auth + checkout regressions
+cd ../mobile && flutter test                         # Flutter unit/widget tests
+cd .. && python tests/e2e_web_test.py               # email-only browser regression
+# The browser test uses a disposable local DEBUG database and email OTP.
 ```
 
 | Suite | Covers | Result |
 |---|---|---|
-| `scripts/api_smoke_test.py` | discovery, filters, search, OTP+JWT, cart, coupons, order placement, tracking, cancel, reorder, reviews, notifications, wallet, **backend-served imagery, Gold subscribe/pricing, budget & healthy rails, collections, dine-out booking, gift cards, referral, support chat, meal plans, eco preferences**, schema | **55/55** |
+| `scripts/api_smoke_test.py` | local development API journey (use email OTP for the auth portion) | development only |
 | `mobile/test/*` | money formatting, JSON→model parsing, cart lookups, tracking timeline, widget rendering | **15/15** |
-| `tests/e2e_web_test.py` | real browser: onboarding → login → restaurant → cart → coupon → checkout → order → tracking → 7 deep-linked 2026 routes → dine-out booking → support chat → Gold purchase | **24/24** |
+| `tests/e2e_web_test.py` | real release web bundle: email request → code → verification; no Google/phone/demo login | local regression |
 
 ---
 
@@ -243,9 +237,13 @@ All backend settings are environment-driven — copy `backend/.env.example` to `
 | Variable | Default | Purpose |
 |---|---|---|
 | `SECRET_KEY` | dev key | **change in production** |
-| `DEBUG` | `True` | turns off CORS wildcard, debug OTPs |
+| `DEBUG` | `True` | local development; production must be `False` |
 | `DB_ENGINE` | `sqlite` | set `postgres` for Postgres |
-| `OTP_DEBUG_RETURN` | `True` | echoes OTP in API responses (dev only) |
+| `OTP_DEBUG_RETURN` | `True` in DEBUG | echoes OTP only in local development; always false in production |
+| `EMAIL_ONLY_AUTH` | `!DEBUG` | production is forced to email-only auth |
+| `EMAIL_HOST` / `EMAIL_PORT` / `EMAIL_USE_TLS` | empty / `587` / true | SMTP host, port and STARTTLS (Brevo: `smtp-relay.brevo.com`, `587`, true) |
+| `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD` | empty | Brevo SMTP login and SMTP key (not an API key) |
+| `DEFAULT_FROM_EMAIL` | SMTP login fallback | verified sender address for production email |
 | `PAYMENT_GATEWAY` | `mock` | `mock` \| `razorpay` \| `stripe` |
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | empty | enables real Razorpay checkout |
 | `FCM_SERVER_KEY` | empty | enables push notifications |
@@ -274,12 +272,13 @@ Defaults: web served by Django → same origin · Android emulator → `10.0.2.2
 See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Short version:
 
 ```bash
-docker compose up --build        # Postgres + gunicorn, migrates & seeds automatically
+docker compose up --build        # local Postgres + gunicorn; no automatic seed
 ```
 
-For a real launch: set `DEBUG=False`, a strong `SECRET_KEY`, Postgres, S3 for media,
-Razorpay/FCM keys, HTTPS behind nginx, then `flutter build appbundle` for Play Store and
-`flutter build ipa` for the App Store.
+For Render, follow [`DEPLOY-RENDER.md`](DEPLOY-RENDER.md). Production requires
+`DEBUG=False`, a strong `SECRET_KEY`, Postgres, Brevo SMTP, `EMAIL_ONLY_AUTH=1`,
+HTTPS, and real admin-created content. Build the Android app with
+`flutter build apk --release --dart-define=EMAIL_ONLY_AUTH=true`.
 
 ---
 
@@ -294,8 +293,10 @@ Razorpay/FCM keys, HTTPS behind nginx, then `flutter build appbundle` for Play S
 
 ## 10. Honest scope notes
 
-- **Payments**: the `mock` gateway captures instantly so the whole flow works offline; Razorpay
-  is wired end-to-end (order creation + signature verification + webhook) but needs your live keys.
+- **Payments**: the `mock` gateway is for local DEBUG development. Production non-COD
+  confirmation is blocked until a real gateway is configured, and wallet top-up returns
+  503 outside DEBUG. Razorpay order creation/HMAC webhook verification is implemented
+  in source but still needs live keys and dedicated security/integration tests.
 - **Maps**: the tracking screen ships a stylised map painter; drop in `google_maps_flutter` with a
   billing-enabled API key to plot the real rider trail (breadcrumbs are already stored server-side).
 - **Background jobs**: rider assignment/push are synchronous hooks with Celery-shaped seams — swap in

@@ -78,7 +78,8 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> verifyOtp({required String phone, required String code, String? name}) async {
+  Future<bool> verifyOtp(
+      {required String phone, required String code, String? name}) async {
     _begin();
     try {
       user = await _repo.verifyOtp(phone: phone, code: code, name: name);
@@ -96,6 +97,7 @@ class AuthProvider extends ChangeNotifier {
   /// ---- Email (Gmail) OTP login -------------------------------------
   String? pendingEmail;
   String? lastEmailDebugOtp;
+  bool pendingEmailExistingUser = false;
   bool needsPhoneForSignup = false;
 
   Future<bool> requestEmailOtp(String email) async {
@@ -103,6 +105,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       final result = await _repo.requestEmailOtp(email);
       pendingEmail = result.email;
+      pendingEmailExistingUser = result.existingUser;
       lastEmailDebugOtp = result.debugOtp;
       return true;
     } on ApiException catch (e) {
@@ -119,10 +122,17 @@ class AuthProvider extends ChangeNotifier {
     required String code,
     String? phone,
     String? name,
+    String? password,
   }) async {
     _begin();
     try {
-      user = await _repo.verifyEmailOtp(email: email, code: code, phone: phone, name: name);
+      user = await _repo.verifyEmailOtp(
+        email: email,
+        code: code,
+        phone: phone,
+        name: name,
+        password: password,
+      );
       status = AuthStatus.loggedIn;
       needsPhoneForSignup = false;
       await loadAddresses();
@@ -140,10 +150,12 @@ class AuthProvider extends ChangeNotifier {
   }
 
   /// ---- Google sign-in ----------------------------------------------
-  Future<String> loginWithGoogleIdToken(String idToken, {String? phone, String? name}) async {
+  Future<String> loginWithGoogleIdToken(String idToken,
+      {String? phone, String? name}) async {
     _begin();
     try {
-      user = await _repo.loginWithGoogle(idToken: idToken, phone: phone, name: name);
+      user = await _repo.loginWithGoogle(
+          idToken: idToken, phone: phone, name: name);
       status = AuthStatus.loggedIn;
       needsPhoneForSignup = false;
       await loadAddresses();
@@ -160,12 +172,69 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> loginWithPassword({required String phone, required String password}) async {
+  Future<bool> loginWithPassword(
+      {required String phone, required String password}) async {
     _begin();
     try {
       user = await _repo.loginWithPassword(phone: phone, password: password);
       status = AuthStatus.loggedIn;
       await loadAddresses();
+      return true;
+    } on ApiException catch (e) {
+      error = e.message;
+      return false;
+    } finally {
+      _end();
+    }
+  }
+
+  Future<bool> loginWithEmailPassword({
+    required String email,
+    required String password,
+  }) async {
+    _begin();
+    try {
+      user =
+          await _repo.loginWithEmailPassword(email: email, password: password);
+      status = AuthStatus.loggedIn;
+      needsPhoneForSignup = false;
+      await loadAddresses();
+      return true;
+    } on ApiException catch (e) {
+      error = e.message;
+      return false;
+    } finally {
+      _end();
+    }
+  }
+
+  String? lastPasswordResetDebugOtp;
+
+  Future<bool> requestPasswordReset(String email) async {
+    _begin();
+    try {
+      lastPasswordResetDebugOtp = await _repo.requestPasswordReset(email);
+      return true;
+    } on ApiException catch (e) {
+      error = e.message;
+      return false;
+    } finally {
+      _end();
+    }
+  }
+
+  Future<bool> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    _begin();
+    try {
+      await _repo.resetPassword(
+        email: email,
+        code: code,
+        newPassword: newPassword,
+      );
       return true;
     } on ApiException catch (e) {
       error = e.message;

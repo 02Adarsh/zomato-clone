@@ -136,7 +136,7 @@ class OrderSerializer(serializers.ModelSerializer):
             {
                 "id": r.id,
                 "name": r.user.name,
-                "phone": r.user.phone,
+                "phone": r.user.phone or "",
                 "vehicle_type": r.vehicle_type,
                 "vehicle_number": r.vehicle_number,
                 "rating": r.rating,
@@ -148,7 +148,10 @@ class OrderSerializer(serializers.ModelSerializer):
 
 class OrderDetailSerializer(OrderSerializer):
     status_logs = OrderStatusLogSerializer(many=True, read_only=True)
-    restaurant_phone = serializers.CharField(source="restaurant.owner.phone", read_only=True)
+    restaurant_phone = serializers.SerializerMethodField()
+
+    def get_restaurant_phone(self, obj):
+        return obj.restaurant.owner.phone or ""
 
     class Meta(OrderSerializer.Meta):
         fields = OrderSerializer.Meta.fields + ("status_logs", "restaurant_phone",

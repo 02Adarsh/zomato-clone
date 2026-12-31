@@ -4,7 +4,7 @@ Routes
     /            → landing page (this file)
     /features/   → full feature list
     /download/   → APK download page
-    /support/    → help + demo logins
+    /support/    → email-login help + troubleshooting
     /privacy/    → privacy policy
     /terms/      → terms of use
     /app/…       → the actual Flutter web app (see core.webapp)
@@ -41,16 +41,14 @@ def download(request):
     ready = APK_PATH.exists()
     if ready:
         message = (
-            "The signed release build is ready to install "
-            f"({_apk_size_label()}). It talks to this same server, so your cart, "
-            "orders and account stay in sync with the web app."
+            "The Android test APK is ready to install "
+            f"({_apk_size_label()}). It is debug-signed for testing; use the "
+            "in-app Server switcher to choose your backend."
         )
     else:
         message = (
-            "The APK hasn’t been uploaded to this server yet. The web app below has "
-            "every feature — or build the APK with "
-            "flutter build apk --release --dart-define=API_BASE_URL=<this-server>/api/v1 "
-            "and drop it into backend/downloads/zomato.apk."
+            "The Android release is not available from this deployment. "
+            "Use the web app below; the same account and orders stay in sync."
         )
     return render(
         request,
@@ -87,14 +85,14 @@ def privacy(request):
             "heading": "Privacy policy",
             "sections": [
                 ("What we store",
-                 "Your name, phone number, email (if you add one), saved addresses, cart, "
-                 "orders and payment method labels. Nothing else."),
+                 "Your name, email, phone number if you choose to add one, saved addresses, "
+                 "cart, orders and payment method labels."),
                 ("Location",
                  "Used only to sort restaurants by distance and to detect your city. It is "
                  "never stored on the server beyond the address you save yourself."),
                 ("Payments",
-                 "This is a demo build: no real card data or UPI credentials are collected or "
-                 "processed. Payment screens mark orders as paid locally."),
+                 "Payment details are handled by the configured payment provider. The app does "
+                 "not store card or UPI credentials."),
                 ("Deleting your data",
                  "Ask the admin to delete your account, or remove the user in the Django admin — "
                  "orders and addresses cascade with it."),
@@ -113,18 +111,20 @@ def terms(request):
         {
             "heading": "Terms of use",
             "sections": [
-                ("Demo project",
-                 "This is a portfolio clone built with Flutter and Django. It is not affiliated "
+                ("About this service",
+                 "This food-delivery service is built with Flutter and Django. It is not affiliated "
                  "with, endorsed by or connected to Zomato."),
                 ("Accounts",
-                 "Use the demo logins or create your own. Do not rely on the data — the database "
-                 "can be reseeded at any time."),
+                 "Sign in with your email and verification code. Keep your verification codes and admin "
+                 "credentials private."),
                 ("Orders and payments",
-                 "Orders are simulated end-to-end, including riders and OTPs. No money moves."),
+                 "Order status and payment are handled by the configured backend services. "
+                 "Review the order details and payment provider terms before paying."),
                 ("Content",
-                 "Restaurant names, dishes, prices and photos are fictional or placeholder assets."),
+                 "Restaurant names, dishes, prices and photos are managed by the service administrator."),
                 ("Liability",
-                 "Provided as-is, without warranty. Use it to learn, not to run a real business."),
+                 "Provided as-is, without warranty. Review restaurant, order and payment details "
+                 "before placing an order."),
             ],
         },
     )

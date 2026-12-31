@@ -2,9 +2,15 @@
     <!-- voice search -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Required by Android 8+ for the user-approved APK install flow. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <queries>
         <intent>
             <action android:name="android.speech.RecognitionService"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:mimeType="application/vnd.android.package-archive"/>
         </intent>
     </queries>
     <!-- The app talks to the Django API over HTTP in development. -->
@@ -15,9 +21,8 @@
         android:label="Zomato"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:usesCleartextTraffic="true">
-        <!-- usesCleartextTraffic lets the debug build reach http://<your-PC-ip>:8000.
-             Set it to false (and serve over HTTPS) before shipping. -->
+        android:usesCleartextTraffic="false">
+        <!-- Release uses HTTPS. Debug/profile manifests explicitly allow local HTTP. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"

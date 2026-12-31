@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view, permission_classes, throttle_classes
+from django.http import Http404
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -18,6 +19,9 @@ from .serializers import (
     AddressSerializer,
     EmailOTPRequestSerializer,
     EmailOTPVerifySerializer,
+    EmailPasswordLoginSerializer,
+    EmailPasswordResetConfirmSerializer,
+    EmailPasswordResetSerializer,
     FavoriteSerializer,
     GoogleLoginSerializer,
     LoginSerializer,
@@ -38,7 +42,16 @@ from .services import (
 User = get_user_model()
 
 
-class RegisterView(APIView):
+class EmailOnlyAuthMixin:
+    """Disable legacy login methods when the deployment is email-only."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if settings.EMAIL_ONLY_AUTH:
+            raise Http404()
+        return super().dispatch(request, *args, **kwargs)
+
+
+class RegisterView(EmailOnlyAuthMixin, APIView):
     permission_classes = [AllowAny]
     throttle_scope = "otp"
 
@@ -60,7 +73,7 @@ class RegisterView(APIView):
         return Response(payload, status=status.HTTP_201_CREATED)
 
 
-class LoginView(APIView):
+class LoginView(EmailOnlyAuthMixin, APIView):
     permission_classes = [AllowAny]
     throttle_scope = "otp"
 
@@ -82,7 +95,34 @@ class LoginView(APIView):
                          "tokens": tokens_for(user)})
 
 
-class OTPRequestView(APIView):
+class EmailPasswordLoginView(APIView):
+    """Email + password login, available alongside email OTP in every mode."""
+
+    permission_classes = [AllowAny]
+    throttle_scope = "otp"
+
+    def post(self, request):
+        serializer = EmailPasswordLoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"]
+        password = serializer.validated_data["password"]
+        user = User.objects.filter(email__iexact=email).first()
+        # Do not reveal whether an email or password is wrong.
+        if (
+            not user
+            or not user.is_active
+            or not user.has_usable_password()
+            or not user.check_password(password)
+        ):
+            return Response(
+                {"detail": "Invalid email or password.", "code": "invalid_credentials"},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        touch_last_seen(user)
+        return Response(_login_payload(request, user))
+
+
+class OTPRequestView(EmailOnlyAuthMixin, APIView):
     permission_classes = [AllowAny]
     throttle_scope = "otp"
 
@@ -102,7 +142,7 @@ class OTPRequestView(APIView):
         return Response(data)
 
 
-class OTPVerifyView(APIView):
+class OTPVerifyView(EmailOnlyAuthMixin, APIView):
     """Verify an OTP and log in (creating the account on first successful login)."""
 
     permission_classes = [AllowAny]
@@ -297,7 +337,12 @@ class WalletView(APIView):
         )
 
     def post(self, request):
-        """Top up the wallet (mock gateway — wire Razorpay/Stripe in payments)."""
+        """Top up the wallet only through a real gateway integration."""
+        if not settings.DEBUG:
+            return Response(
+                {"detail": "Wallet top-up is unavailable until a real payment gateway is configured."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         from decimal import Decimal
 
         amount = Decimal(str(request.data.get("amount", 0)))
@@ -313,7 +358,9 @@ class WalletView(APIView):
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def check_phone(request):
-    """Used by the login screen to decide between 'new user' and 'enter password'."""
+    """Used by the legacy login screen to decide between signup and password."""
+    if settings.EMAIL_ONLY_AUTH:
+        raise Http404()
     phone = normalise_phone(request.query_params.get("phone", ""))
     user = User.objects.filter(phone=phone).first()
     return Response(
@@ -335,15 +382,27 @@ def _login_payload(request, user, created=False):
 
 
 def _resolve_email_user(request, email, name="", phone=""):
-    """Find (or create) the account for an email login.
+    """Find or create the account for an email login.
 
-    Returns (user, created, needs_phone). A first-time email/Google login needs a
-    mobile number because the whole app is phone-keyed.
+    In email-only mode a new account is created with ``phone=None``; no fake
+    mobile number is generated. The legacy branch remains for local development
+    and for the optional phone-based flows.
     """
     email = str(email).strip().lower()
     user = User.objects.filter(email__iexact=email).first()
     if user:
         return user, False, False
+
+    if settings.EMAIL_ONLY_AUTH:
+        user, created = User.objects.get_or_create(
+            email=email,
+            defaults={
+                "phone": None,
+                "name": name or email.split("@")[0].title(),
+                "is_phone_verified": False,
+            },
+        )
+        return user, created, False
 
     phone = normalise_phone(phone) if phone else ""
     if not phone:
@@ -362,7 +421,6 @@ def _resolve_email_user(request, email, name="", phone=""):
         user.save(update_fields=["email"])
     return user, created, False
 
-
 class EmailOTPRequestView(APIView):
     """Send a 6-digit login code to an email address (Gmail etc.)."""
 
@@ -376,7 +434,17 @@ class EmailOTPRequestView(APIView):
         purpose = serializer.validated_data.get("purpose") or "login"
 
         otp = EmailOTP.issue(email, purpose, settings.OTP_TTL_SECONDS)
-        send_otp_email(email, otp.code, purpose)
+        if not send_otp_email(email, otp.code, purpose):
+            # Do not leave a usable code behind when delivery failed.
+            otp.is_used = True
+            otp.save(update_fields=["is_used"])
+            return Response(
+                {
+                    "detail": "Could not send the verification email. "
+                    "Please check the email service configuration and try again."
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
         data = {
             "message": f"Verification code sent to {email}",
@@ -419,11 +487,29 @@ class EmailOTPVerifyView(APIView):
                 status=status.HTTP_200_OK,
             )
 
+        if not user.is_active:
+            return Response(
+                {"detail": "This account is disabled. Contact support."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        password = data.get("password") or ""
+        if password and not created and user.password and user.has_usable_password():
+            return Response(
+                {"detail": "This account already has a password. Use forgot password to change it."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         otp.consume()
+        update_fields = ["email"]
+        user.email = email
         if data.get("name") and not user.name:
             user.name = data["name"]
-        user.email = email
-        user.save(update_fields=["name", "email"])
+            update_fields.append("name")
+        if password and (created or not user.password or not user.has_usable_password()):
+            user.set_password(password)
+            update_fields.append("password")
+        user.save(update_fields=update_fields)
         touch_last_seen(user)
 
         payload = _login_payload(request, user, created)
@@ -431,7 +517,71 @@ class EmailOTPVerifyView(APIView):
         return Response(payload, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
 
 
-class GoogleLoginView(APIView):
+class EmailPasswordResetRequestView(APIView):
+    """Send a reset code without revealing whether an account exists."""
+
+    permission_classes = [AllowAny]
+    throttle_scope = "otp"
+
+    def post(self, request):
+        serializer = EmailPasswordResetSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"]
+        user = User.objects.filter(email__iexact=email).first()
+        data = {
+            "message": "If an account exists for this email, a reset code has been sent.",
+            "email": email,
+            "expires_in": settings.OTP_TTL_SECONDS,
+        }
+        if user is None:
+            return Response(data)
+
+        otp = EmailOTP.issue(email, EmailOTP.Purpose.RESET, settings.OTP_TTL_SECONDS)
+        if not send_otp_email(email, otp.code, "password reset"):
+            otp.is_used = True
+            otp.save(update_fields=["is_used"])
+            return Response(
+                {"detail": "Could not send the password reset email. Please try again."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        if settings.OTP_DEBUG_RETURN:
+            data["debug_otp"] = otp.code
+        return Response(data)
+
+
+class EmailPasswordResetConfirmView(APIView):
+    """Verify a reset code and set a new password."""
+
+    permission_classes = [AllowAny]
+    throttle_scope = "otp"
+
+    def post(self, request):
+        serializer = EmailPasswordResetConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        email = data["email"]
+        user = User.objects.filter(email__iexact=email).first()
+        if user is None or not user.is_active:
+            return Response(
+                {"detail": "This reset link is invalid or has expired."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        otp = EmailOTP.verify(email, data["code"], purpose=EmailOTP.Purpose.RESET)
+        if otp is None:
+            return Response(
+                {"detail": "Incorrect or expired reset code. Please request a new one."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        user.set_password(data["new_password"])
+        user.save(update_fields=["password"])
+        # A password reset invalidates every other outstanding reset code.
+        EmailOTP.objects.filter(
+            email=email, purpose=EmailOTP.Purpose.RESET, is_used=False
+        ).update(is_used=True)
+        return Response({"message": "Password updated. You can now log in."})
+
+
+class GoogleLoginView(EmailOnlyAuthMixin, APIView):
     """Log in with a Google ID token obtained on the device."""
 
     permission_classes = [AllowAny]

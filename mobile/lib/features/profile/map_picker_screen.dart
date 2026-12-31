@@ -41,7 +41,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   final _dio = Dio(BaseOptions(
     connectTimeout: const Duration(seconds: 8),
     receiveTimeout: const Duration(seconds: 8),
-    headers: {'User-Agent': 'zomato-clone-demo/1.0'},
+    headers: {'User-Agent': 'zomato-clone/1.0'},
   ));
 
   late LatLng _center;

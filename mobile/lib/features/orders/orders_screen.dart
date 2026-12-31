@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_image.dart';
-import '../../core/widgets/cart_bar.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/order.dart';
 import '../../core/widgets/zomato_nav.dart';

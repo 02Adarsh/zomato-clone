@@ -31,17 +31,16 @@ source .venv/bin/activate           # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
 python3 manage.py migrate
-python3 manage.py seed_demo         # 8 restaurants, 54 dishes, coupons, riders
-python3 manage.py seed_growth       # Gold plans, meal plans, collections, dine-out
-python3 manage.py apply_real_photos # 77 photos into backend/media/
+# Add real content through Django admin; production never auto-seeds.
 
 # terminal 2 — flutter deps
 cd mobile
 flutter pub get
 ```
 
-The demo database, images and web build are already included, so the app shows data
-immediately — the commands above just make it reproducible from scratch.
+The local database, images and web build are included for development. For an old
+seeded database, use `python manage.py remove_seed_demo` (dry-run first) instead of
+`flush`; never seed a production database.
 
 ## 3. Run it (F5)
 
@@ -55,11 +54,11 @@ immediately — the commands above just make it reproducible from scratch.
 | **App · Phone over USB** | pair with `adb reverse tcp:8000 tcp:8000` |
 | **Run everything** | backend + Chrome app together |
 
-Then open <http://localhost:8000> and log in with `9999999999 / demo1234`.
+Then open <http://localhost:8000> and use email OTP login.
 
 ## 4. Tasks (`Ctrl+Shift+P` → *Tasks: Run Task*)
 
-`backend: migrate + seed` · `backend: tests (system check)` · `api: 55-check smoke test` ·
+`backend: migrate` · `backend: tests (system check)` · `api: smoke test` ·
 `ui: Playwright browser test` · `flutter: analyze + test` ·
 `flutter: rebuild web into Django` · `flutter: build release APK`
 
@@ -73,20 +72,21 @@ Then open <http://localhost:8000> and log in with `9999999999 / demo1234`.
 | API base URL logic (incl. in-app server switcher) | `mobile/lib/core/config.dart` |
 | Pricing (delivery, platform, rain, surge, Gold) | `backend/orders/services.py`, `backend/config/settings.py` |
 | Gold / dine-out / gifts / referral / support | `backend/growth/` |
-| Seed data | `backend/*/management/commands/` |
+| Targeted old-seed cleanup | `backend/core/management/commands/remove_seed_demo.py` |
 | API docs | `docs/API.md` + `/api/docs/` (Swagger) |
 
 ## 6. Mobile APK
 
-`dist/zomato-clone.apk` is already built (release, debug-signed). Install it on an
-Android phone, then on the login screen tap **Server: … change** and enter your
-computer's address (`192.168.x.x:8000`) — no rebuild needed when the IP changes.
+A local, debug-signed test APK is included as `backend/downloads/zomato.apk` and
+linked from `/download/`. It is not a production release or a Play Store build.
+Install it on an Android phone for testing, then use the in-app **Server** switcher
+for a local development server. Use a private release keystore before distribution.
 
 Rebuild it yourself any time:
 
 ```bash
 cd mobile
-flutter build apk --release          # → build/app/outputs/flutter-apk/app-release.apk
+flutter build apk --release --dart-define=EMAIL_ONLY_AUTH=true   # → build/app/outputs/flutter-apk/app-release.apk
 ```
 
 Play Store release needs a keystore + `flutter build appbundle`, see `docs/DEPLOYMENT.md`.

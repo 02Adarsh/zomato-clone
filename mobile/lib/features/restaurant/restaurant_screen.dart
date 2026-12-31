@@ -820,8 +820,8 @@ class _RestaurantScreenState extends State<RestaurantScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                   fontSize: 13, fontWeight: FontWeight.w600)),
-                          if ((item.description ?? '').isNotEmpty)
-                            Text(item.description!,
+                          if (item.description.isNotEmpty)
+                            Text(item.description,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(

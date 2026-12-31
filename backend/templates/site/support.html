@@ -3,27 +3,27 @@
 {% block content %}
 <section class="hero" style="padding:44px 0 48px">
   <div class="wrap"><span class="pill">Support</span>
-    <h1 style="font-size:clamp(26px,3.4vw,38px)">Help &amp; demo accounts</h1>
-    <p class="lead" style="margin-bottom:0">Everything here is a demo environment — try any account below.</p>
+    <h1 style="font-size:clamp(26px,3.4vw,38px)">Help &amp; account access</h1>
+    <p class="lead" style="margin-bottom:0">Real email login. No demo accounts or shared passwords.</p>
   </div>
 </section>
 <section>
   <div class="wrap">
     <div class="grid g3">
-      <div class="card"><div class="ico">👤</div><h3>Customer</h3><p><code>9999999999</code> / <code>demo1234</code><br>Cart, orders and ₹901 wallet credit are pre-seeded.</p></div>
-      <div class="card"><div class="ico">🍽️</div><h3>Restaurant partner</h3><p><code>8800000000</code> / <code>demo1234</code><br>Opens the partner dashboard at <code>/app/partner</code>.</p></div>
-      <div class="card"><div class="ico">🧭</div><h3>Delivery rider</h3><p><code>9000000001</code> / <code>demo1234</code><br>Opens the rider app at <code>/app/rider</code>.</p></div>
-      <div class="card"><div class="ico">🛠️</div><h3>Admin</h3><p><code>7000000000</code> / <code>admin1234</code><br>Control room at <code>/admin/</code>.</p></div>
+      <div class="card"><div class="ico">✉️</div><h3>Create an account</h3><p>Open <a href="/app/">the web app</a>, enter your email, and use the 6-digit code sent to your inbox.</p></div>
+      <div class="card"><div class="ico">🛠️</div><h3>Admin access</h3><p>Sign in at <a href="/admin/">the Django admin</a> with the superuser account created by the site owner.</p></div>
       <div class="card"><div class="ico">📄</div><h3>API docs</h3><p>Swagger UI at <code>/api/docs/</code> — every endpoint, live.</p></div>
-      <div class="card"><div class="ico">❤️</div><h3>Health check</h3><p><code>/api/v1/health/</code> returns DB + cache status.</p></div>
+      <div class="card"><div class="ico">❤️</div><h3>Health check</h3><p><code>/api/v1/health/</code> returns database and cache status.</p></div>
+      <div class="card"><div class="ico">📱</div><h3>Android app</h3><p>Download the Android test APK from <a href="/download/">the download page</a>.</p></div>
+      <div class="card"><div class="ico">🔐</div><h3>Verification codes</h3><p>Login codes expire after 5 minutes. Never share your OTP or admin password.</p></div>
     </div>
     <h2 style="margin-top:36px">Common problems</h2>
     <details open><summary>The app shows “Could not reach the kitchen server”</summary>
-      <p>The backend is asleep (free Render services sleep after 15 minutes) or unreachable. Wait ~30 seconds, pull to refresh, and the feed loads.</p></details>
-    <details><summary>Voice search types instead of listening</summary>
-      <p>Allow microphone access when the browser/Android asks. Without a recogniser the pill switches to typing so search still works.</p></details>
-    <details><summary>Cart looks empty right after adding</summary>
-      <p>Give it a second — the screen shows a skeleton then the items. If the API is unreachable it shows an error with a Reload button instead of a blank page.</p></details>
+      <p>The backend may be asleep (free Render services sleep after 15 minutes) or unreachable. Wait ~30 seconds, pull to refresh, and the feed loads.</p></details>
+    <details><summary>I did not receive the email code</summary>
+      <p>Check spam and confirm the email address is correct. If email delivery is not configured on the server, the app shows an error instead of a false success message.</p></details>
+    <details><summary>The restaurant feed is empty</summary>
+      <p>No automatic demo data is loaded. If the feed is empty, add restaurants and menus from Django admin; existing real records are left untouched.</p></details>
   </div>
 </section>
 {% endblock %}

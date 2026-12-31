@@ -78,7 +78,7 @@ class DeliveryPartnerViewSet(viewsets.ModelViewSet):
                 {
                     "id": rider.id,
                     "name": rider.user.name,
-                    "phone": rider.user.phone,
+                    "phone": rider.user.phone or "",
                     "vehicle_type": rider.vehicle_type,
                     "vehicle_number": rider.vehicle_number,
                     "rating": str(rider.rating),

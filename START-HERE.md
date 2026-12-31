@@ -1,6 +1,6 @@
 # 🚀 START HERE — 3 steps
 
-Ye zip poora project hai: Django backend + Flutter app + demo data + photos + screenshots.
+Ye project Django backend + Flutter app + photos + screenshots ke saath hai. Production par seeded demo accounts/passwords nahi hain.
 
 ---
 
@@ -48,11 +48,12 @@ python3 manage.py migrate
 python3 manage.py runserver 0.0.0.0:8000
 ```
 
-Database (`db.sqlite3`), 77 photos aur compiled web app zip ke andar already hain —
-isliye `runserver` ke baad turant chalega. (Seed commands optional hain: `python manage.py seed_demo && python manage.py seed_growth && python manage.py apply_real_photos`.)
+Compiled web app zip ke andar hai. `db.sqlite3` sirf local development ke liye hai;
+production database par blanket reset mat karo. Purane seeded data ke liye targeted
+command: `python manage.py remove_seed_demo` (pehle dry-run, phir `--apply`).
 
 Ab browser kholo 👉 **http://localhost:8000**
-Login: **9999999999 / demo1234**
+Login: open the app and use **email OTP** (production uses real email delivery).
 
 ---
 
@@ -61,8 +62,8 @@ Login: **9999999999 / demo1234**
 ```bash
 cd mobile
 flutter pub get
-flutter run -d chrome            # browser mein, hot reload ke saath
-flutter run                      # Android emulator / USB phone pe
+flutter run -d chrome --dart-define=EMAIL_ONLY_AUTH=true
+flutter run --dart-define=EMAIL_ONLY_AUTH=true   # Android emulator / USB phone pe
 ```
 
 Phone pe chalane ka poora guide: `docs/MOBILE.md`
@@ -70,7 +71,7 @@ APK banana ho to:
 
 ```bash
 cd mobile
-flutter build apk --release      # → build/app/outputs/flutter-apk/app-release.apk
+flutter build apk --release --dart-define=EMAIL_ONLY_AUTH=true   # → build/app/outputs/flutter-apk/app-release.apk
 ```
 
 ---
@@ -79,26 +80,26 @@ flutter build apk --release      # → build/app/outputs/flutter-apk/app-release
 
 | Path | Kya hai |
 |---|---|
-| `backend/` | Django REST API + `db.sqlite3` (demo data) + `media/` (photos) + `webapp/` (compiled app) |
+| `backend/` | Django REST API + local `db.sqlite3` + `media/` (photos) + `webapp/` (compiled app) |
 | `mobile/` | Flutter app ka poora source (`android/`, `ios/`, `web/`, `lib/`) |
 | `.vscode/` | F5 launch configs + ready-made tasks (seed, tests, APK build) |
 | `docs/` | `API.md`, `MOBILE.md`, `VSCODE.md`, `DEPLOYMENT.md`, 24 screenshots |
-| `scripts/` | `api_smoke_test.py` (55 checks), `reset_demo_state.py`, `serve_for_phone.sh` |
-| `tests/` | `e2e_web_test.py` — Playwright browser test (24 checks) |
+| `scripts/` | local run helpers; production cleanup is `manage.py remove_seed_demo` |
+| `tests/` | `e2e_web_test.py` — email-only Playwright browser regression |
 
 Useful URLs jab backend chal raha ho:
 - App → http://localhost:8000/
 - API → http://localhost:8000/api/v1/
 - Swagger → http://localhost:8000/api/docs/
-- Admin → http://localhost:8000/admin/  (`7000000000 / admin1234`)
+- Admin → http://localhost:8000/admin/  (create a superuser with `python manage.py createsuperuser`)
 
-Demo logins: customer `9999999999`, partner `8800000000`, rider `9000000001` — sabka password `demo1234`.
+Production par demo accounts/passwords use nahi hote; real email OTP login use karo.
 
 ---
 
 ## VS Code shortcuts
 
 `Ctrl+Shift+D` → **Run and Debug** → *Backend · Django* ya *Run everything* (backend + Chrome app ek saath).
-`Ctrl+Shift+P` → *Tasks: Run Task* → seed, smoke test, Playwright test, APK build.
+`Ctrl+Shift+P` → *Tasks: Run Task* → migrate, tests, browser test, APK build.
 
 Detail: `docs/VSCODE.md`.

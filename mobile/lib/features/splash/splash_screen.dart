@@ -78,11 +78,14 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               opacity: _logoFade,
               child: ScaleTransition(
                 scale: _logoScale,
-                child: Container(
-                  width: 108,
-                  height: 108,
-                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                  child: const Center(child: _PlateMark(size: 62)),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: Image.asset(
+                    'assets/brand/zomato_square.png',
+                    width: 108,
+                    height: 108,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
             ),
@@ -129,55 +132,4 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       ),
     );
   }
-}
-
-
-/// Small vector plate mark (no image assets needed, sharp at any DPI).
-class _PlateMark extends StatelessWidget {
-  const _PlateMark({required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(size: Size.square(size), painter: _PlatePainter());
-  }
-}
-
-class _PlatePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    const red = Color(0xFFE23744);
-    final center = Offset(size.width / 2, size.height / 2);
-    final white = Paint()..color = Colors.white;
-    final redPaint = Paint()
-      ..color = red
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * 0.055
-      ..strokeCap = StrokeCap.round;
-
-    // plate rim
-    canvas.drawCircle(center, size.width * 0.44, redPaint);
-    // dome (food)
-    final dome = Rect.fromCircle(center: center.translate(0, size.height * 0.06),
-        radius: size.width * 0.26);
-    canvas.drawArc(dome, 3.14159, 3.14159, false, redPaint);
-    // steam curls
-    for (final dx in [-0.16, 0.0, 0.16]) {
-      final path = Path()
-        ..moveTo(center.dx + size.width * dx, center.dy - size.height * 0.10)
-        ..quadraticBezierTo(
-          center.dx + size.width * (dx + 0.08),
-          center.dy - size.height * 0.22,
-          center.dx + size.width * dx,
-          center.dy - size.height * 0.32,
-        );
-      canvas.drawPath(path, redPaint..strokeWidth = size.width * 0.04);
-    }
-    // veg dot
-    canvas.drawCircle(center.translate(0, size.height * 0.02), size.width * 0.05, white);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

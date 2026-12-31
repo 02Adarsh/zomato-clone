@@ -1,5 +1,11 @@
-"""End-to-end smoke test of the customer journey against the live API layer."""
+"""Legacy local-development API journey.
+
+Requires a disposable DEBUG database with development content and
+EMAIL_ONLY_AUTH=1. Never run this script against a production database.
+"""
 import os
+import time
+
 import django
 
 import sys
@@ -12,24 +18,11 @@ django.setup()
 
 from rest_framework.test import APIClient
 
-from accounts.models import User
-from promotions.models import CouponRedemption
+from django.conf import settings
 
 c = APIClient()
 
 
-def reset_demo_state():
-    """Keep the smoke test repeatable: clear per-user coupon usage + bookings."""
-    user = User.objects.filter(phone="9999999999").first()
-    if not user:
-        return
-    CouponRedemption.objects.filter(user=user).delete()
-    try:
-        from growth.models import TableBooking
-
-        TableBooking.objects.filter(user=user).delete()
-    except Exception:
-        pass
 ok, fail = [], []
 
 
@@ -38,7 +31,9 @@ def check(label, condition, detail=""):
     print(("  PASS " if condition else "  FAIL ") + label + (f"  → {detail}" if detail else ""))
 
 
-reset_demo_state()
+if not settings.DEBUG or not settings.EMAIL_ONLY_AUTH:
+    raise SystemExit("Run only with DEBUG=True and EMAIL_ONLY_AUTH=1 on a disposable development database.")
+SMOKE_EMAIL = os.environ.get("SMOKE_EMAIL", f"smoke+{int(time.time())}@example.com")
 
 print("\n== Health & discovery ==")
 r = c.get("/api/v1/health/")
@@ -49,7 +44,7 @@ check("home feed sections", r.status_code == 200 and len(r.data["promoted"]) > 0
       f"{len(r.data.get('promoted', []))} promoted")
 
 r = c.get("/api/v1/restaurants/?lat=25.61&lng=85.12&sort=rating")
-check("restaurant list + distance", r.status_code == 200 and r.data["count"] == 8,
+check("restaurant list + distance", r.status_code == 200 and r.data["count"] > 0,
       f"{r.data['count']} restaurants")
 first = r.data["results"][0]
 print("     top:", first["name"], "| rating", first["rating"], "|", first["distance_km"], "km",
@@ -67,20 +62,22 @@ check("restaurant detail with menu", r.status_code == 200 and len(r.data["menu"]
       f"{len(r.data['menu'])} categories")
 
 print("\n== Auth ==")
-r = c.post("/api/v1/auth/otp/send/", {"phone": "9999999999"}, format="json")
-check("OTP send", r.status_code == 200 and "debug_otp" in r.data, r.data.get("message"))
+r = c.post("/api/v1/auth/email-otp/request/", {"email": SMOKE_EMAIL}, format="json")
+check("email OTP send", r.status_code == 200 and "debug_otp" in r.data, r.data.get("message"))
 otp = r.data.get("debug_otp")
 
-r = c.post("/api/v1/auth/otp/verify/", {"phone": "9999999999", "code": otp}, format="json")
-check("OTP verify + JWT", r.status_code in (200, 201) and "access" in r.data["tokens"])
+if not otp:
+    raise SystemExit("This development script needs OTP_DEBUG_RETURN=True in DEBUG mode.")
+r = c.post("/api/v1/auth/email-otp/verify/", {"email": SMOKE_EMAIL, "code": otp}, format="json")
+check("email OTP verify + JWT", r.status_code in (200, 201) and "access" in r.data.get("tokens", {}), r.data)
 access = r.data["tokens"]["access"]
 c.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
 
 r = c.get("/api/v1/me/")
-check("profile", r.status_code == 200 and r.data["phone"] == "9999999999", r.data["name"])
+check("email profile without a fake phone", r.status_code == 200 and r.data["email"] == SMOKE_EMAIL and r.data["phone"] is None, r.data.get("name"))
 
-r = c.post("/api/v1/auth/login/", {"phone": "9999999999", "password": "demo1234"}, format="json")
-check("password login", r.status_code == 200 and "access" in r.data["tokens"])
+r = c.post("/api/v1/auth/login/", {"phone": "0000000000", "password": "not-a-real-password"}, format="json")
+check("legacy phone login disabled", r.status_code == 404, r.status_code)
 
 print("\n== Cart ==")
 # pick two real items from one restaurant (ids are dynamic)
@@ -90,7 +87,7 @@ item_a, item_b = flat[0]["id"], flat[1]["id"]
 print(f"     using items {item_a} ({flat[0]['name']}) and {item_b} ({flat[1]['name']})")
 r = c.post("/api/v1/cart/items/", {"menu_item": item_a, "quantity": 2}, format="json")
 if r.status_code == 409:
-    r = c.post("/api/v1/cart/items/", {"menu_item": 1, "quantity": 2, "replace": True}, format="json")
+    r = c.post("/api/v1/cart/items/", {"menu_item": item_a, "quantity": 2, "replace": True}, format="json")
 check("add to cart", r.status_code == 201, r.data.get("message"))
 item_id = r.data["cart"]["items"][0]["id"]
 
@@ -116,6 +113,13 @@ check("coupon validate endpoint", r.status_code in (200, 400), r.data.get("messa
 print("\n== Orders ==")
 addr = c.get("/api/v1/addresses/").data
 address_id = addr[0]["id"] if isinstance(addr, list) and addr else None
+if not address_id:
+    r = c.post("/api/v1/addresses/", {
+        "label": "home", "receiver_name": "Smoke User", "receiver_phone": "",
+        "line1": "1 Development Street", "city": "Patna", "state": "Bihar",
+        "pincode": "800001", "latitude": "25.6093", "longitude": "85.1235",
+    }, format="json")
+    address_id = r.data.get("id") if r.status_code == 201 else None
 check("saved addresses", bool(address_id), f"{len(addr) if isinstance(addr, list) else 0} addresses")
 
 r = c.post("/api/v1/orders/", {"address": address_id, "payment_method": "cod",
@@ -293,7 +297,7 @@ r = c.patch("/api/v1/cart/preferences/", {"no_cutlery": True, "contactless": Tru
 check("no-cutlery + contactless", r.status_code == 200 and r.data["no_cutlery"] and r.data["contactless"],
       "plastic-free toggle persisted")
 
-# leave the demo account funded so the browser test can buy Gold from the UI
+# Leave this disposable smoke account funded for subsequent local UI checks.
 r = c.post("/api/v1/wallet/", {"amount": 3000}, format="json")
 check("wallet top-up", r.status_code == 200, r.data.get("balance"))
 

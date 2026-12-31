@@ -51,7 +51,7 @@ def create_payment(order: Order) -> dict:
             "currency": "INR",
             "order_number": order.order_number,
             "description": f"Order #{order.order_number} · {order.restaurant.name}",
-            "prefill": {"name": order.user.name, "contact": order.user.phone,
+            "prefill": {"name": order.user.name, "contact": order.user.phone or order.user.email or "",
                         "email": order.user.email or ""},
         }
         payment.gateway_order_id = f"order_{payment.transaction_id}"

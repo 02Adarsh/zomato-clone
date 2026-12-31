@@ -6,18 +6,18 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <span class="pill">🔥 Everything works — no “coming soon”</span>
+      <span class="pill">🔥 Real email login · Android + web</span>
       <h1>Order food, track it live —<br><span>on your phone or in the browser.</span></h1>
       <p class="lead">
-        10 restaurants, full menus, voice search, VEG mode, coupons, Gold, wallet,
-        gift cards, live rider tracking, partner app, rider app and an admin
-        control room. One codebase, three platforms.
+        A complete food-delivery platform with real email login, full menus,
+        voice search, VEG mode, coupons, Gold, wallet, live rider tracking,
+        partner and rider apps, and an admin control room. One codebase.
       </p>
       <div class="hero-cta">
         <a class="btn btn-red" href="/app/">Open the web app →</a>
         <a class="btn btn-ghost" href="/download/">Download for Android</a>
       </div>
-      <p class="hero-note">Works on any phone browser · Android 8.0+ for the APK · No install needed for the web app</p>
+      <p class="hero-note">Works on any phone browser · Android 5.0+ (API 21) for the APK · No install needed for the web app</p>
     </div>
     <div class="phone">
       <div class="frame"><img src="{% static 'site/home.png' %}" alt="Zomato clone home screen"></div>
@@ -28,10 +28,10 @@
 
 <div class="stats">
   <div class="wrap stats-in">
-    <div class="stat"><b>10</b><span>restaurants seeded</span></div>
-    <div class="stat"><b>65+</b><span>menu dishes</span></div>
+    <div class="stat"><b>4</b><span>user roles</span></div>
     <div class="stat"><b>30+</b><span>screens &amp; flows</span></div>
-    <div class="stat"><b>100%</b><span>features wired</span></div>
+    <div class="stat"><b>1</b><span>shared API</span></div>
+    <div class="stat"><b>1</b><span>shared codebase</span></div>
   </div>
 </div>
 
@@ -39,21 +39,21 @@
   <div class="wrap">
     <p class="kicker">The same app, everywhere</p>
     <h2>Phone, browser and admin — one platform</h2>
-    <p class="sub">The web app runs the exact same Flutter build as the Android APK,
+    <p class="sub">The web app and Android APK use the same v23 source and email-only login flow,
       so every screen, animation and API call behaves identically. On a desktop
       browser it opens inside a phone-shaped frame; on a phone browser it fills the screen.</p>
     <div class="ways">
       <div class="way a">
         <div>
           <h3>Web app</h3>
-          <p>Full ordering experience in the browser — search with your voice, add to cart, pay, track the rider.</p>
+          <p>Ordering experience in the browser — search, add to cart, choose a payment method and track the rider.</p>
         </div>
         <a class="btn btn-sm" href="/app/">Open web app →</a>
       </div>
       <div class="way b">
         <div>
           <h3>Android app</h3>
-          <p>Installable APK with the Zomato-style launcher icon, native splash and offline-tolerant cart.</p>
+          <p>Installable APK with the Zomato-style launcher icon and native splash.</p>
         </div>
         <a class="btn btn-sm" href="/download/">Download APK →</a>
       </div>
@@ -87,8 +87,8 @@
 <section>
   <div class="wrap">
     <p class="kicker">Everything included</p>
-    <h2>All the features, none of the placeholders</h2>
-    <p class="sub">Search, order, pay, track, manage — every button does something real.</p>
+    <h2>Built for real ordering and administration</h2>
+    <p class="sub">Search, order, track and manage through the same API. Payment provider keys are configured per deployment.</p>
     <div class="grid g3">
       <div class="card"><div class="ico">🎙️</div><h3>Voice search</h3>
         <p>Tap the mic, speak — the words land in search and results open instantly. Falls back to typing where the device has no recogniser.</p></div>
@@ -101,7 +101,7 @@
       <div class="card"><div class="ico">🛵</div><h3>Live order tracking</h3>
         <p>Status timeline, rider card with call button, delivery OTP and map with the rider moving to your door.</p></div>
       <div class="card"><div class="ico">💳</div><h3>Payments</h3>
-        <p>Cash, UPI, cards, wallet balance and Gold — switch methods, see the exact bill breakdown before paying.</p></div>
+        <p>Choose the configured payment method and review the exact bill before ordering. Live card/UPI capture requires provider keys.</p></div>
       <div class="card"><div class="ico">👑</div><h3>Gold membership</h3>
         <p>Free delivery above ₹99, member-only offers and a ₹1 trial plan page with the full benefits list.</p></div>
       <div class="card"><div class="ico">🎁</div><h3>Gift cards &amp; referral</h3>
@@ -127,8 +127,8 @@
         <p>No install, no store — it runs in the browser and keeps the same session as the phone app.</p></div>
       <div class="step"><div class="n">2</div><h3>Install the APK</h3>
         <p>Download page → allow “Install unknown apps” once → the Zomato-style icon appears on the home screen.</p></div>
-      <div class="step"><div class="n">3</div><h3>Take the admin keys</h3>
-        <p><code>7000000000</code> / <code>admin1234</code> — add a restaurant and watch it appear in the feed.</p></div>
+      <div class="step"><div class="n">3</div><h3>Create your admin</h3>
+        <p>Create a superuser with `createsuperuser`, then add a restaurant in Django admin and watch it appear in the feed.</p></div>
     </div>
   </div>
 </section>
@@ -140,7 +140,7 @@
     <details open><summary>Do I need to install anything to use the website?</summary>
       <p>No. The web app at <code>/app/</code> is the complete product. The APK is only needed if you want the launcher icon and native splash screen.</p></details>
     <details><summary>Does the website have every mobile feature?</summary>
-      <p>Yes — it is literally the same Flutter build. Voice search uses the browser’s speech API, GPS uses the browser location prompt, and the cart, payments and tracking all call the same REST API.</p></details>
+      <p>It uses the same Flutter code and REST API. Voice search and GPS depend on the browser/device capabilities; cart, orders and tracking use the same backend.</p></details>
     <details><summary>Where do I manage restaurants and banners?</summary>
       <p>In the Django admin at <code>/admin/</code>. Restaurants, menus, banners, coupons, orders and delivery partners are all editable there, and the app picks the changes up immediately.</p></details>
     <details><summary>Can it run on my own server?</summary>
@@ -151,7 +151,7 @@
 <div class="cta">
   <div class="wrap">
     <h2>Hungry already?</h2>
-    <p>Open the web app and order from the demo restaurants — or install the APK and get the full native experience.</p>
+    <p>Open the web app to create your account with email OTP — or install the APK for the full native experience.</p>
     <div class="hero-cta" style="justify-content:center">
       <a class="btn btn-ghost" href="/app/">Open web app</a>
       <a class="btn" style="background:#100C1C;color:#fff" href="/download/">Download APK</a>

@@ -1,0 +1,120 @@
+ZOMATO CLONE — v23  (patch zip, apply on top of v22)
+====================================================
+v23 EMAIL-ONLY LOGIN + LOCAL TEST APK DOWNLOAD
+
+------------------------------------------------------------------
+1. REAL EMAIL-ONLY LOGIN (Brevo SMTP)
+------------------------------------------------------------------
+   v23 is configured for production email OTP only. Phone OTP, phone password login,
+   registration, Google login and check-phone are disabled when
+   EMAIL_ONLY_AUTH=1. Debug OTP is never returned by a DEBUG=0 server.
+
+   New email accounts do not need a mobile number. User.phone is nullable;
+   migration accounts/0005_email_only_user.py is included. Django admin and
+   createsuperuser now use email as the login identifier.
+
+   Render Environment (do not commit or share secrets):
+     EMAIL_HOST=smtp-relay.brevo.com
+     EMAIL_PORT=587
+     EMAIL_USE_TLS=1
+     EMAIL_HOST_USER=<Brevo SMTP login>
+     EMAIL_HOST_PASSWORD=<Brevo SMTP key, not an API key>
+     DEFAULT_FROM_EMAIL=<verified sender address>
+
+   Also keep:
+     DEBUG=0
+     EMAIL_ONLY_AUTH=1
+     OTP_DEBUG_RETURN=0
+
+   If email delivery fails, the API returns 503 instead of saying the code was
+   sent. The OTP is invalidated so it cannot be used afterward.
+
+------------------------------------------------------------------
+2. REMOVE ONLY OLD DEMO DATA — ONE-TIME PRODUCTION STEP
+------------------------------------------------------------------
+   Do NOT run `flush` on production; it would delete real users and orders.
+   After deploying v23, open Render -> service -> Shell (or a one-off job):
+
+     cd backend
+     python manage.py remove_seed_demo
+     python manage.py remove_seed_demo --apply
+     python manage.py createsuperuser
+
+   The first command is a read-only report. --apply deletes only exact records
+   written by the old development seeder. It stops if a real user's order,
+   review, booking, favorite, cart or subscription is connected to one. A cuisine
+   is retained when a real restaurant still uses it. Create your real admin with
+   your own email and a new password, then add real restaurants/menus in admin.
+
+------------------------------------------------------------------
+3. WEBSITE CLEANUP
+------------------------------------------------------------------
+   Removed demo credentials from the footer, support page, download steps,
+   home FAQ and the Flutter login screen. The landing page no longer claims
+   that demo restaurants are seeded. /support/ now explains real email login
+   and admin access without shared passwords.
+
+------------------------------------------------------------------
+4. APK DOWNLOAD FROM THE SITE
+------------------------------------------------------------------
+   backend/downloads/zomato.apk is included in this patch. /download/ now has a
+   working Download APK button; /download/file/ serves it as zomato-clone.apk.
+   The APK was built with:
+     API_BASE_URL=https://zomato-clone-k1u4.onrender.com/api/v1
+     EMAIL_ONLY_AUTH=true
+   Rebuild it if your Render service URL changes.
+   SHA-1: 4f976526f7d5eb21f3668a202e4da4b11914bda1
+   This is a debug-signed local/test APK. Use a private release keystore before
+   public or Play Store distribution; no physical-device install was performed.
+
+------------------------------------------------------------------
+5. LOCAL RUN / REBUILD
+------------------------------------------------------------------
+   Extract:
+     Expand-Archive -Path C:\Users\adars\Downloads\zomato-v23.zip `
+                    -DestinationPath C:\Users\adars\Downloads -Force
+   Remove nested folder if present:
+     C:\Users\adars\Downloads\zomato-clone\zomato-clone
+
+   Backend:
+     cd C:\Users\adars\Downloads\zomato-clone\backend
+     .\.venv\Scripts\python.exe manage.py migrate
+     .\.venv\Scripts\python.exe manage.py collectstatic --noinput
+     .\.venv\Scripts\python.exe manage.py runserver 0.0.0.0:8000
+
+   Phone (email-only release behavior):
+     $env:Path += ";$env:LOCALAPPDATA\Android\Sdk\platform-tools"
+     adb reverse tcp:8000 tcp:8000
+     cd C:\Users\adars\Downloads\zomato-clone\mobile
+     flutter pub get
+     flutter run --dart-define=API_BASE_URL=http://localhost:8000/api/v1 `
+                 --dart-define=EMAIL_ONLY_AUTH=true
+
+   Rebuild web into Django:
+     cd C:\Users\adars\Downloads\zomato-clone\mobile
+     flutter build web --release --web-renderer html --base-href /app/ `
+                     --dart-define=EMAIL_ONLY_AUTH=true
+     Remove-Item -Recurse -Force ..\backend\webapp
+     New-Item -ItemType Directory -Path ..\backend\webapp | Out-Null
+     Copy-Item -Recurse build\web\* ..\backend\webapp\
+
+------------------------------------------------------------------
+6. RENDER DEPLOY
+------------------------------------------------------------------
+   Push the extracted project to GitHub, then use Render → Manual Deploy or
+   Blueprint. The root render.yaml now uses `bash ./build.sh`, disables demo
+   seeding/debug OTP, enables email-only auth and configures Brevo's host/port.
+   Add the Brevo login/key/sender in Render Environment as described above.
+
+------------------------------------------------------------------
+7. VERIFICATION
+------------------------------------------------------------------
+   Django check, migration check and 5/5 backend tests passed.
+   Disposable cleanup passed: 24 demo users, 10 restaurants, 14 coupons,
+   3 offers and 4 demo orders removed without touching unrelated records.
+   Flutter web release build passed; email → code browser regression passed 3/3.
+   Fresh Android AOT output was assembled for 3 ABIs; APK content, resources,
+   cleartext=false and v1/v2/v3 signatures were verified with aapt/apksigner.
+   Missing SMTP correctly returns 503. Real Brevo delivery was NOT tested
+   because SMTP credentials were not available.
+   No production cleanup, deployment or production deletion was performed.
